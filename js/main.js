@@ -113,6 +113,10 @@ window.addEventListener('resize', () => {
 // ---------- Loop ----------
 const clock = new THREE.Clock();
 let t = 0;
+// Fast-forward the show without rendering (used by automated screenshot checks).
+function advance(sec, step = 1 / 30) {
+  for (let s = 0; s < sec; s += step) { t += step; tweens.tick(step); ctx.set.update(step, t); }
+}
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   t += dt;
@@ -122,4 +126,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // For rehearsal/debugging from the console and automated checks.
-window.__show = { director, ctx };
+window.__show = { director, ctx, advance };

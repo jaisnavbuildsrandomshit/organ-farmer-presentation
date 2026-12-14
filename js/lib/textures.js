@@ -207,3 +207,89 @@ export function ecgScreen() {
     },
   };
 }
+
+// Red/black plaid flannel.
+export function plaidTexture(a = '#a3161c', b = '#1b1b1f', c = '#e8d9b0') {
+  return cached(`plaid-${a}`, () => {
+    const N = 256, [cv, g] = canvas(N);
+    g.fillStyle = a; g.fillRect(0, 0, N, N);
+    g.globalAlpha = 0.55; g.fillStyle = b;
+    for (let i = 0; i < N; i += 64) { g.fillRect(i, 0, 28, N); g.fillRect(0, i, N, 28); }
+    g.globalAlpha = 0.6; g.fillStyle = c;
+    for (let i = 44; i < N; i += 64) { g.fillRect(i, 0, 3, N); g.fillRect(0, i, N, 3); }
+    g.globalAlpha = 0.08;
+    for (let y = 0; y < N; y += 2) { g.fillStyle = y % 4 ? '#fff' : '#000'; g.fillRect(0, y, N, 1); }
+    g.globalAlpha = 1;
+    return toTex(cv, { repeat: [3, 3] });
+  });
+}
+
+// Denim twill.
+export function denimTexture() {
+  return cached('denim', () => {
+    const N = 256, [cv, g] = canvas(N), r = rng(21);
+    g.fillStyle = '#2e4a73'; g.fillRect(0, 0, N, N);
+    for (let i = -N; i < N; i += 3) {
+      g.strokeStyle = `rgba(${r() < 0.5 ? '200,215,235' : '10,20,40'},${0.12 + r() * 0.12})`;
+      g.lineWidth = 1; g.beginPath(); g.moveTo(i, 0); g.lineTo(i + N, N); g.stroke();
+    }
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.08})`; g.fillRect(r() * N, r() * N, 2, 1); }
+    return toTex(cv, { repeat: [3, 3] });
+  });
+}
+
+// Woven straw.
+export function strawTexture() {
+  return cached('straw', () => {
+    const N = 256, [cv, g] = canvas(N), r = rng(5);
+    g.fillStyle = '#d9b45c'; g.fillRect(0, 0, N, N);
+    for (let y = 0; y < N; y += 8) for (let x = 0; x < N; x += 8) {
+      const v = (x / 8 + y / 8) % 2;
+      g.fillStyle = v ? 'rgba(150,105,30,0.35)' : 'rgba(255,235,160,0.35)';
+      g.fillRect(x, y, v ? 8 : 7, v ? 7 : 8);
+    }
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(120,80,20,${r() * 0.3})`; g.fillRect(r() * N, r() * N, 6, 1); }
+    return toTex(cv, { repeat: [4, 2] });
+  });
+}
+
+// The scientist's desktop as seen on the monitor in the lab (generic OS look, no brand).
+export function desktopScreenTexture() {
+  return cached('desktop-screen', () => {
+    const W = 1024, H = 640, [cv, g] = canvas(W, H);
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0b2a33'); bg.addColorStop(0.55, '#0f4c55'); bg.addColorStop(1, '#0a1e2a');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // faint helix on the wallpaper
+    g.strokeStyle = 'rgba(122,215,255,0.18)'; g.lineWidth = 3;
+    for (const ph of [0, Math.PI]) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 8) { const y = H * 0.5 + Math.sin(x / 70 + ph) * 90; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+    for (let x = 0; x < W; x += 35) {
+      g.strokeStyle = 'rgba(122,215,255,0.10)';
+      g.beginPath(); g.moveTo(x, H * 0.5 + Math.sin(x / 70) * 90); g.lineTo(x, H * 0.5 + Math.sin(x / 70 + Math.PI) * 90); g.stroke();
+    }
+    // desktop icons
+    g.font = '15px sans-serif'; g.textAlign = 'center';
+    ['Specimens', 'Orders', 'Research', 'Waitlist'].forEach((name, i) => {
+      const x = 50, y = 40 + i * 95;
+      g.fillStyle = '#e8c35a'; g.fillRect(x - 26, y, 52, 38); g.fillRect(x - 26, y - 6, 22, 8);
+      g.fillStyle = '#f4fbff'; g.fillText(name, x, y + 60);
+    });
+    // a window
+    g.fillStyle = 'rgba(244,251,255,0.95)'; g.fillRect(250, 90, 560, 360);
+    g.fillStyle = '#dfe7eb'; g.fillRect(250, 90, 560, 34);
+    g.fillStyle = '#334'; g.textAlign = 'left'; g.font = '15px sans-serif'; g.fillText('Transplant Waiting List — USA', 266, 112);
+    for (const [i, c] of ['#ff5f57', '#febc2e', '#28c840'].entries()) { g.fillStyle = c; g.beginPath(); g.arc(780 - i * 22, 107, 7, 0, 7); g.fill(); }
+    g.fillStyle = '#0b1f2a'; g.fillRect(262, 134, 536, 304);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(41,197,181,${0.3 + Math.random() * 0.6})`; g.fillRect(270 + Math.random() * 520, 150 + Math.random() * 280, 2, 3); }
+    g.fillStyle = '#f4fbff'; g.font = 'bold 34px sans-serif'; g.fillText('100,000+', 600, 180);
+    // taskbar
+    g.fillStyle = 'rgba(8,16,22,0.85)'; g.fillRect(0, H - 40, W, 40);
+    g.fillStyle = '#f4fbff'; g.font = '15px sans-serif'; g.textAlign = 'right'; g.fillText('09:41', W - 20, H - 14);
+    for (let i = 0; i < 5; i++) { g.fillStyle = i === 0 ? '#29c5b5' : 'rgba(244,251,255,0.5)'; g.fillRect(20 + i * 44, H - 32, 28, 24); }
+    return toTex(cv);
+  });
+}

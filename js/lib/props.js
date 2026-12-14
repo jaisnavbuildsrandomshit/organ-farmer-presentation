@@ -246,7 +246,7 @@ export function makeDoor() {
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.15), new THREE.MeshBasicMaterial({ map: labelTexture('LAB B-07', 'AUTHORIZED ONLY') }));
   sign.position.set(0, 2.5, 0.01);
   g.add(frame, panel, sign);
-  g.userData = { panel, setOpen(k) { panel.position.x = 1.45 * k; } };
+  g.userData = { panel, setOpen(k) { panel.position.x = -1.45 * k; } };
   return g;
 }
 
@@ -270,5 +270,53 @@ export function makeSiren() {
   dome.rotation.x = Math.PI; dome.position.y = -0.02;
   g.add(base, dome);
   g.userData = { domeMat };
+  return g;
+}
+
+// Scientist's desk with a monitor (screen faces +z), keyboard, mug, and a chair.
+export function makeDesk(screenTex) {
+  const g = new THREE.Group();
+  const top = box(1.6, 0.04, 0.75, new THREE.MeshPhysicalMaterial({ color: 0xeef2f4, roughness: 0.3, clearcoat: 0.5 }));
+  top.position.y = 0.74;
+  g.add(top);
+  for (const sx of [-1, 1]) {
+    const leg = box(0.04, 0.72, 0.7, steel());
+    leg.position.set(sx * 0.76, 0.36, 0);
+    g.add(leg);
+  }
+  const monitor = new THREE.Group();
+  const shell = box(0.66, 0.4, 0.03, new THREE.MeshStandardMaterial({ color: 0x1b1f23, roughness: 0.4 }), { r: 0.01 });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.36), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+  screen.position.z = 0.016;
+  const neck = box(0.05, 0.18, 0.03, darkSteel());
+  neck.position.set(0, -0.26, -0.03);
+  const foot = box(0.24, 0.015, 0.18, darkSteel());
+  foot.position.set(0, -0.35, 0);
+  monitor.add(shell, screen, neck, foot);
+  monitor.position.set(0, 0.76 + 0.35, -0.18);
+  monitor.rotation.x = -0.05;
+  g.add(monitor);
+  const kb = box(0.44, 0.02, 0.14, new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.6 }), { r: 0.006 });
+  kb.position.set(0, 0.77, 0.12);
+  const mouse = box(0.06, 0.025, 0.1, new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.5 }), { r: 0.012 });
+  mouse.position.set(0.34, 0.77, 0.12);
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.038, 0.1, 20), new THREE.MeshPhysicalMaterial({ color: 0x29c5b5, roughness: 0.25, clearcoat: 1 }));
+  mug.position.set(-0.55, 0.81, 0.05); mug.castShadow = true;
+  g.add(kb, mouse, mug);
+  // chair (behind the desk, on +z)
+  const chair = new THREE.Group();
+  const seat = box(0.48, 0.07, 0.46, new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.7 }), { r: 0.02 });
+  seat.position.y = 0.46;
+  const back = box(0.46, 0.55, 0.06, new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.7 }), { r: 0.02 });
+  back.position.set(0, 0.8, 0.24);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 12), steel());
+  post.position.y = 0.22;
+  const star = box(0.6, 0.03, 0.06, darkSteel());
+  star.position.y = 0.04;
+  const star2 = star.clone(); star2.rotation.y = Math.PI / 2;
+  chair.add(seat, back, post, star, star2);
+  chair.position.set(0, 0, 0.72);
+  g.add(chair);
+  g.userData = { monitor, screen, chair };
   return g;
 }

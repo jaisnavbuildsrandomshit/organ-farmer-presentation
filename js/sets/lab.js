@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { tileTextures, ceilingTexture } from '../lib/textures.js';
+import { tileTextures, ceilingTexture, desktopScreenTexture } from '../lib/textures.js';
+import { makeHuman } from '../lib/humans.js';
 import { steel, emissive } from '../lib/materials.js';
 import { lubdub } from '../lib/organs.js';
 import {
   box, makeEnclosure, makeIV, makeShelfFrame, SHELF, ENC, makeCounter, makeBiosafetyCabinet,
-  makeFridge, makeECGMonitor, makeDoor, makeAlarmButton, makeSiren,
+  makeFridge, makeECGMonitor, makeDoor, makeAlarmButton, makeSiren, makeDesk,
 } from '../lib/props.js';
 
 // The lab. Room: x -4..4, z -4 (back wall, shelf) .. 5, height 3.2.
@@ -21,6 +22,16 @@ const LAYOUT = [
 const CODES = { heart: 'CARDIAC', kidney: 'RENAL', lung: 'PULMO', liver: 'HEPAT', ear: 'AURICLE' };
 
 export const CAM_START = { pos: [0, 1.5, 1.9], target: [0, 1.22, -3.6] };
+
+// Where things are (world x, z). Used by the beats.
+export const SPOTS = {
+  door: [-3.94, 1.6],        // centre of the doorway
+  corridor: [-5.2, 1.6],     // just outside, hidden behind the wall
+  farmer: [-0.5, -0.9],
+  scientistStop: [-3.25, 0.85],
+  button: [-3.97, 0.45],
+  desk: [2.4, 1.9],          // desk centre; the chair is 0.72 in front (+z)
+};
 
 export function createLab(ctx) {
   const { renderer, audio } = ctx;
@@ -49,8 +60,23 @@ export function createLab(ctx) {
   back.position.set(0, ROOM.h / 2, ROOM.back);
   const front = wall(ROOM.w, ROOM.h, wallMat(ROOM.w * tilesPerM, ROOM.h * tilesPerM));
   front.position.set(0, ROOM.h / 2, ROOM.front); front.rotation.y = Math.PI;
-  const left = wall(ROOM.d, ROOM.h, wallMat(ROOM.d * tilesPerM, ROOM.h * tilesPerM));
+  // left wall has a doorway cut into it (door centre at world z = 1.6)
+  const hw = ROOM.d / 2, hh = ROOM.h / 2, dc = -(1.6 - (ROOM.back + ROOM.front) / 2);
+  const leftShape = new THREE.Shape([
+    [-hw, -hh], [dc - 0.7, -hh], [dc - 0.7, -hh + 2.24], [dc + 0.7, -hh + 2.24], [dc + 0.7, -hh], [hw, -hh], [hw, hh], [-hw, hh],
+  ].map(([x, y]) => new THREE.Vector2(x, y)));
+  const leftMat = wallMat(tilesPerM, tilesPerM);
+  leftMat.map.offset.set(0.5, 0.5); leftMat.roughnessMap.offset.set(0.5, 0.5);
+  const left = new THREE.Mesh(new THREE.ShapeGeometry(leftShape), leftMat);
+  left.receiveShadow = true;
   left.position.set(-ROOM.w / 2, ROOM.h / 2, (ROOM.back + ROOM.front) / 2); left.rotation.y = Math.PI / 2;
+  // corridor behind the door
+  const corridor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 2.2), new THREE.MeshStandardMaterial({ color: 0x8c979d, roughness: 0.6, side: THREE.BackSide }));
+  corridor.position.set(-ROOM.w / 2 - 1.21, 1.3, 1.6);
+  corridor.receiveShadow = true;
+  const corridorLight = new THREE.PointLight(0xdfeaf0, 3, 4);
+  corridorLight.position.set(-ROOM.w / 2 - 1.2, 2.4, 1.6);
+  scene.add(corridor, corridorLight);
   const right = wall(ROOM.d, ROOM.h, wallMat(ROOM.d * tilesPerM, ROOM.h * tilesPerM));
   right.position.set(ROOM.w / 2, ROOM.h / 2, (ROOM.back + ROOM.front) / 2); right.rotation.y = -Math.PI / 2;
   const ceilTex = ceilingTexture(); ceilTex.wrapS = ceilTex.wrapT = THREE.RepeatWrapping; ceilTex.repeat.set(ROOM.w / 0.6, ROOM.d / 0.6);
@@ -150,6 +176,31 @@ export function createLab(ctx) {
   const siren = makeSiren();
   siren.position.set(-1.8, ROOM.h - 0.02, 1.6);
   scene.add(counterL, bsc, fridge, counterR, ecgMon, door, button, siren);
+  const desk = makeDesk(desktopScreenTexture());
+  desk.position.set(SPOTS.desk[0], 0, SPOTS.desk[1]);
+  scene.add(desk);
+
+  // ---------- Alarm lighting ----------
+  const redSpot = new THREE.SpotLight(0xff1020, 0, 14, 0.5, 0.5, 1);
+  redSpot.position.copy(siren.position).add(new THREE.Vector3(0, -0.15, 0));
+  const redTarget = new THREE.Object3D();
+  scene.add(redSpot, redTarget);
+  redSpot.target = redTarget;
+  const redFill = new THREE.PointLight(0xff1a1a, 0, 12, 1.2);
+  redFill.position.set(0, 2.6, 0.5);
+  scene.add(redFill);
+
+  // ---------- Cast ----------
+  const farmer = makeHuman('farmer');
+  const scientist = makeHuman('scientist');
+  const guardA = makeHuman('guardA', { scale: 1.2 });
+  const guardB = makeHuman('guardB', { scale: 1.2 });
+  const cast = [farmer, scientist, guardA, guardB];
+  for (const p of cast) {
+    p.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    p.userData.onStep = () => audio.step(p.userData.kind.startsWith('guard') ? 1.4 : 1);
+    scene.add(p);
+  }
 
   // ---------- Hero organ position (for close-ups) ----------
   scene.updateMatrixWorld(true);
@@ -169,7 +220,20 @@ export function createLab(ctx) {
     state.flickerUntil = 0;
     state.heartVol = 0.35;
     state.lastPhase = 0;
+    state.doorOpen = 0;
+    state.alarm = 0;
+    state.shake = 0;
+    state.nextKey = 0;
     door.userData.setOpen(0);
+    for (const p of cast) {
+      p.visible = false;
+      p.position.set(SPOTS.corridor[0] - 1, 0, SPOTS.corridor[1]);
+      p.rotation.set(0, 0, 0);
+      const a = p.userData.anim;
+      a.walk = 0; a.kick = 0; a.wave = 0; a.typing = 0; a.mouth = 0;
+    }
+    farmer.userData.props.coat.visible = false;
+    farmer.userData.anim.chew = 1;
   }
 
   function updateFlicker(t) {
@@ -196,10 +260,39 @@ export function createLab(ctx) {
     state.lastPhase = ph;
     ecg.draw(lubdub(ph) * 0.9 - 0.08 * Math.exp(-(((ph - 0.12) / 0.03) ** 2)), 70);
 
-    // camera with a little handheld drift
+    // cast
+    for (const p of cast) if (p.visible) p.userData.update(t, dt);
+    door.userData.setOpen(state.doorOpen);
+    if (scientist.visible && scientist.userData.anim.typing > 0.5 && t > state.nextKey) {
+      audio.key(); state.nextKey = t + 0.05 + Math.random() * 0.12;
+    }
+
+    // alarm: dim the room, spin a red light, pulse red
+    const al = state.alarm;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 10);
+    for (const p of panels) if (p !== flickerPanel) {
+      p.light.intensity = p.base * (1 - 0.82 * al);
+      p.glow.material.emissiveIntensity = 4 * (1 - 0.8 * al);
+    }
+    if (al > 0) {
+      flickerPanel.light.intensity *= 1 - 0.82 * al;
+      flickerPanel.glow.material.emissiveIntensity *= 1 - 0.8 * al;
+    }
+    key.intensity = 30 * (1 - 0.75 * al);
+    redSpot.intensity = 90 * al;
+    redTarget.position.set(siren.position.x + Math.cos(t * 5) * 4, 0.5, siren.position.z + Math.sin(t * 5) * 4);
+    redFill.intensity = (3 + 5 * pulse) * al;
+    siren.userData.domeMat.emissiveIntensity = (2 + 4 * pulse) * al;
+    ctx.post.u.uTint.value.setRGB(1, 1 - 0.35 * al * (0.6 + 0.4 * pulse), 1 - 0.4 * al * (0.6 + 0.4 * pulse));
+    audio.setAlarm(al > 0.5);
+
+    // camera with a little handheld drift (+ shake on impacts)
     const d = cam.drift;
+    const sk = state.shake;
     camera.position.copy(cam.pos).add(new THREE.Vector3(
-      Math.sin(t * 0.37) * 0.012 * d, Math.sin(t * 0.53 + 1) * 0.008 * d, Math.sin(t * 0.29 + 2) * 0.006 * d,
+      Math.sin(t * 0.37) * 0.012 * d + (Math.random() - 0.5) * 0.05 * sk,
+      Math.sin(t * 0.53 + 1) * 0.008 * d + (Math.random() - 0.5) * 0.05 * sk,
+      Math.sin(t * 0.29 + 2) * 0.006 * d,
     ));
     camera.lookAt(cam.target.x + Math.sin(t * 0.21) * 0.01 * d, cam.target.y + Math.sin(t * 0.31) * 0.006 * d, cam.target.z);
   }
@@ -207,5 +300,5 @@ export function createLab(ctx) {
   function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
 
   reset();
-  return { scene, camera, cam, update, reset, resize, heroPos, state, door, button, siren };
+  return { scene, camera, cam, update, reset, resize, heroPos, state, door, button, siren, desk, farmer, scientist, guardA, guardB };
 }

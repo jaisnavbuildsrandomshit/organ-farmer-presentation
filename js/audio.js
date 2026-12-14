@@ -126,4 +126,67 @@ export class AudioEngine {
     g.gain.setValueAtTime(0, t0 + dur);
     o.connect(g).connect(this.master); o.start(t0); o.stop(t0 + dur + 0.05);
   }
+  // Cartoon cow.
+  moo() {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.t, d = 1.3;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(95, t);
+    o.frequency.linearRampToValueAtTime(135, t + 0.35);
+    o.frequency.linearRampToValueAtTime(120, t + 0.9);
+    o.frequency.linearRampToValueAtTime(85, t + d);
+    const vib = c.createOscillator(); vib.frequency.value = 5.5;
+    const vg = c.createGain(); vg.gain.value = 3; vib.connect(vg).connect(o.frequency);
+    const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 3;
+    f1.frequency.setValueAtTime(350, t); f1.frequency.linearRampToValueAtTime(750, t + 0.5); f1.frequency.linearRampToValueAtTime(450, t + d);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.12);
+    g.gain.setValueAtTime(0.5, t + d - 0.3); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(f1).connect(lp).connect(g).connect(this.master);
+    o.start(t); vib.start(t); o.stop(t + d + 0.05); vib.stop(t + d + 0.05);
+  }
+
+  // Sliding door.
+  hiss() {
+    if (!this.ok) return;
+    const { f } = this.noise(this.t, 0.9, { type: 'highpass', freq: 3500, q: 0.7, gain: 0.16, attack: 0.03 });
+    f.frequency.exponentialRampToValueAtTime(900, this.t + 0.8);
+  }
+
+  step(vol = 1) {
+    if (!this.ok) return;
+    this.noise(this.t, 0.07, { type: 'bandpass', freq: 260, q: 1.2, gain: 0.07 * vol, attack: 0.002 });
+    this.noise(this.t, 0.03, { type: 'highpass', freq: 3000, q: 0.7, gain: 0.015 * vol, attack: 0.001 });
+  }
+
+  slam() {
+    if (!this.ok) return;
+    this.thump(this.t, 0.6);
+    this.noise(this.t, 0.15, { type: 'lowpass', freq: 900, gain: 0.25, attack: 0.002 });
+  }
+
+  key() {
+    if (!this.ok) return;
+    this.noise(this.t, 0.025, { type: 'bandpass', freq: 2500 + Math.random() * 1500, q: 2, gain: 0.03, attack: 0.001 });
+  }
+
+  // Two-tone whoop alarm. Driven by state, so it is correct after jumping between beats.
+  setAlarm(on) {
+    if (!this.ctx) return;
+    if (!this.alarm) {
+      const c = this.ctx;
+      const o = c.createOscillator(); o.type = 'square'; o.frequency.value = 820;
+      const lfo = c.createOscillator(); lfo.type = 'sawtooth'; lfo.frequency.value = 1.6;
+      const lg = c.createGain(); lg.gain.value = 320; lfo.connect(lg).connect(o.frequency);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+      const g = c.createGain(); g.gain.value = 0;
+      o.connect(lp).connect(g).connect(this.master); o.start(); lfo.start();
+      this.alarm = { g, on: false };
+    }
+    if (this.alarm.on === on) return;
+    this.alarm.on = on;
+    this.alarm.g.gain.setTargetAtTime(on ? 0.07 : 0, this.t, on ? 0.02 : 0.08);
+  }
 }
+
