@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Organ Farmer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="overlay">
+    <div id="title" class="hidden">
+      <div class="t-small">JOBS OF THE FUTURE</div>
+      <div class="t-big" data-text="ORGAN FARMER">ORGAN FARMER</div>
+    </div>
+    <div id="start"><span id="start-hint">loading…</span></div>
+    <div id="blackout" class="hidden"></div>
+    <div id="beat-counter" class="hidden"></div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

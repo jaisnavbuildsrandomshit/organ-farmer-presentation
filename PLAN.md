@@ -12,7 +12,7 @@ What the group says out loud is in **`PRESENTER-SCRIPT.md`**. Each `[CLICK n]` t
 | Who performs the skit | **3D characters** act it out on screen. **No speech bubbles.** The presenters say the lines themselves, in their own voice. |
 | On-screen text | **No narrator sentences.** Only words and numbers that belong to the picture: the title, counters, labels on objects, years on the timeline, and the job badge. |
 | Act 2 style | **Hybrid desktop**: a realistic (generic, unbranded) desktop with windows, where each window shows **live 3D content**. |
-| Milestone "photos" | **3D recreations**, not real photos. |
+| Milestone photos | **Real photos** in a "Photos" window on the scientist's desktop (clicks 11–15), next to the DNA-helix timeline. Files go in `assets/photos/` (list in `assets/photos/README.md`); if a file is missing, the 3D recreation shows instead. |
 | Pacing | **Clicker per beat.** Nothing advances on its own except idle loops. |
 | Ethics scene | **None.** Keep to the script. |
 | Ending | **Organ crop field**: the camera cranes up out of the lab to a sunset field of beating organs, then the sources roll as credits. |

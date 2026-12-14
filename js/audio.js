@@ -1,0 +1,129 @@
+// Procedural sound. No audio files. Everything is quiet on purpose: people talk over it.
+
+export class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.silent = false; // true while the director replays beats instantly
+    this.muted = false;
+  }
+
+  init() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ctx = (this.ctx = new C());
+    this.master = ctx.createGain();
+    this.master.connect(ctx.destination);
+
+    // One second of white noise, reused by every noisy sound.
+    const len = ctx.sampleRate;
+    this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+    this.startHum();
+    this.startBuzz();
+  }
+
+  get t() { return this.ctx.currentTime; }
+  get ok() { return !!this.ctx && !this.silent; }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.t, 0.05);
+  }
+
+  // Lab hum: mains 60 Hz plus its harmonic, gently wobbling.
+  startHum() {
+    const c = this.ctx;
+    this.hum = c.createGain();
+    this.hum.gain.value = 0.035;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 320;
+    for (const [f, g] of [[60, 1], [120, 0.5], [180, 0.15]]) {
+      const o = c.createOscillator(); o.frequency.value = f;
+      const og = c.createGain(); og.gain.value = g;
+      o.connect(og).connect(lp); o.start();
+    }
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.13;
+    const lg = c.createGain(); lg.gain.value = 0.008;
+    lfo.connect(lg).connect(this.hum.gain); lfo.start();
+    lp.connect(this.hum).connect(this.master);
+  }
+
+  setHum(level) { if (this.ctx) this.hum.gain.setTargetAtTime(0.035 * level, this.t, 0.3); }
+
+  // Fluorescent buzz, driven by the flickering panel.
+  startBuzz() {
+    const c = this.ctx;
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 120;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.5;
+    this.buzz = c.createGain(); this.buzz.gain.value = 0;
+    o.connect(bp).connect(this.buzz).connect(this.master); o.start();
+  }
+
+  setBuzz(v) { if (this.ctx) this.buzz.gain.setTargetAtTime(v * 0.02, this.t, 0.01); }
+
+  noise(at, dur, { type = 'bandpass', freq = 1000, q = 1, gain = 0.1, attack = 0.005 } = {}) {
+    const c = this.ctx;
+    const src = c.createBufferSource(); src.buffer = this.noiseBuf;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(at, Math.random() * 0.5); src.stop(at + dur + 0.05);
+    return { f, g };
+  }
+
+  thump(at, gain) {
+    const c = this.ctx;
+    const o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(72, at);
+    o.frequency.exponentialRampToValueAtTime(36, at + 0.14);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+    o.connect(g).connect(this.master);
+    o.start(at); o.stop(at + 0.3);
+  }
+
+  // Lub-dub.
+  heartbeat(vol = 1) {
+    if (!this.ok || vol <= 0.001) return;
+    const t = this.t;
+    this.thump(t, 0.32 * vol);
+    this.thump(t + 0.17, 0.22 * vol);
+  }
+
+  beep(vol = 1) {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.t;
+    const o = c.createOscillator(); o.frequency.value = 980;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.018 * vol, t + 0.005);
+    g.gain.setValueAtTime(0.018 * vol, t + 0.06);
+    g.gain.linearRampToValueAtTime(0, t + 0.075);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.1);
+  }
+
+  // Digital glitch: chopped noise bursts and a stuttering square tone.
+  glitch(dur = 0.6) {
+    if (!this.ok) return;
+    const c = this.ctx, t0 = this.t;
+    for (let x = 0; x < dur; x += 0.04 + Math.random() * 0.04) {
+      this.noise(t0 + x, 0.02 + Math.random() * 0.04, { freq: 300 + Math.random() * 5000, q: 2, gain: 0.12 });
+    }
+    const o = c.createOscillator(); o.type = 'square';
+    const g = c.createGain(); g.gain.value = 0;
+    for (let x = 0; x < dur; x += 0.05) {
+      o.frequency.setValueAtTime(80 + Math.random() * 900, t0 + x);
+      g.gain.setValueAtTime(Math.random() < 0.5 ? 0.03 : 0, t0 + x);
+    }
+    g.gain.setValueAtTime(0, t0 + dur);
+    o.connect(g).connect(this.master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+}

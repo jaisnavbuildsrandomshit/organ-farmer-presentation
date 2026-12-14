@@ -1,0 +1,19 @@
+# Real photos for the computer scenes (clicks 11–15)
+
+Save each photo in this folder with **exactly** the file name below (`.jpg`).
+The presentation shows it in the scientist's "Photos" window. If a file is missing, the 3D version shows instead, so nothing breaks.
+
+| Click | File name | What to find | Where to look |
+|---|---|---|---|
+| 11 | `1997-ear-mouse.jpg` | The "Vacanti mouse": a mouse with an ear-shaped cartilage scaffold on its back | Wikipedia article "Vacanti mouse" (the photo there is on Wikimedia Commons) |
+| 12 | `2017-rat-pancreas.jpg` | Rats/mice from the Nakauchi / Yamaguchi study (mouse pancreas grown in a rat), or a microscope image of the islets | ScienceDaily, 25 Jan 2017: "rat-grown mouse pancreas reverses diabetes"; Stanford Medicine news release |
+| 13 | `2023-pig-embryo-kidney.jpg` | Microscope image of the humanized kidney in a pig embryo (Wang et al., *Cell Stem Cell*, Sept 2023) | Cell Press / Guangzhou Institutes of Biomedicine and Health press release; ScienceAlert or SCMP articles |
+| 14 | `2025-tim-andrews.jpg` | Tim Andrews, the pig-kidney patient | Mass General Brigham press release (2025); Smithsonian Magazine article |
+| 14 | `2025-mavs.jpg` *(optional)* | Jun Wu's lab or a chimera embryo image | UT Southwestern newsroom, Dec 2025: "growing organs in other species" |
+| 15 | `today-pig-farm.jpg` | United Therapeutics' clean pig facility in Christiansburg, Virginia | AP story, July 2024: "some of the world's cleanest pigs"; United Therapeutics press releases |
+
+Tips:
+- Pick the largest version available (at least 1200 px wide).
+- Landscape photos fit the window best.
+- Write each photo's source in `credits.txt` in this folder (one line per photo). The credits roll at the end shows it.
+- For a class presentation, press photos are normally fine as long as you credit them. Don't publish the presentation online with them unless the license allows it.

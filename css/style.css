@@ -1,0 +1,78 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: "Bahnschrift", "DIN Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+}
+body.playing { cursor: none; }
+#app canvas { display: block; }
+
+#overlay { position: fixed; inset: 0; pointer-events: none; }
+.hidden { display: none !important; }
+
+/* Start screen */
+#start {
+  position: absolute; inset: 0; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 1.2s ease;
+}
+#start.gone { opacity: 0; }
+#start-hint { color: #555; font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; }
+
+/* Title */
+#title {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #f1f7fa;
+  text-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+}
+#title .t-small {
+  font-size: 2.2vw; letter-spacing: 0.9em; padding-left: 0.9em; font-weight: 600; opacity: 0.85;
+  animation: title-in 0.5s steps(4) both;
+}
+#title .t-big {
+  position: relative;
+  font-size: 10vw; font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+  margin-top: 0.15em;
+  text-shadow: -0.04em 0 rgba(255, 30, 40, 0.75), 0.04em 0 rgba(0, 220, 255, 0.55), 0 0 40px rgba(0, 0, 0, 0.6);
+  animation: title-in 0.35s steps(3) both, jitter 2.6s infinite steps(1);
+}
+#title .t-big::before, #title .t-big::after {
+  content: attr(data-text);
+  position: absolute; left: 0; top: 0; width: 100%;
+  overflow: hidden;
+}
+#title .t-big::before { color: #ff2a3a; animation: slice-a 3.1s infinite steps(1); }
+#title .t-big::after  { color: #4fe3ff; animation: slice-b 2.3s infinite steps(1); }
+
+@keyframes title-in {
+  0% { opacity: 0; transform: translateX(-2%) skewX(8deg); }
+  60% { opacity: 1; transform: translateX(1%) skewX(-4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes jitter {
+  0%, 100% { transform: none; }
+  91% { transform: translate(2px, -1px); }
+  93% { transform: translate(-3px, 1px); }
+  95% { transform: none; }
+}
+@keyframes slice-a {
+  0%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  88% { clip-path: inset(20% 0 62% 0); transform: translateX(-0.05em); }
+  90% { clip-path: inset(70% 0 12% 0); transform: translateX(0.04em); }
+  92% { clip-path: inset(100% 0 0 0); }
+}
+@keyframes slice-b {
+  0%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  80% { clip-path: inset(45% 0 40% 0); transform: translateX(0.06em); }
+  83% { clip-path: inset(5% 0 80% 0); transform: translateX(-0.03em); }
+  86% { clip-path: inset(100% 0 0 0); }
+}
+
+#blackout { position: absolute; inset: 0; background: #000; }
+#beat-counter {
+  position: absolute; right: 12px; bottom: 10px;
+  color: rgba(255, 255, 255, 0.45); font: 12px monospace;
+}
