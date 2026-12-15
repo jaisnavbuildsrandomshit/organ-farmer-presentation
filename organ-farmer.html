@@ -5543,8 +5543,9 @@ function createCaptions() {
 var captions = createCaptions();
 RectAreaLightUniformsLib.init();
 var renderer = new THREE19.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-var MAX_PR = Math.min(window.devicePixelRatio, 1.25);
-renderer.setPixelRatio(Math.min(1, MAX_PR));
+var MAX_PR = Math.min(window.devicePixelRatio, 1.5);
+var MIN_PR = 1;
+renderer.setPixelRatio(MAX_PR);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE19.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
@@ -5556,7 +5557,7 @@ document.body.classList.add("world-mode");
 var audio = new AudioEngine();
 var tweens = new Tweens();
 var overlay = createOverlay();
-var post = createPost(renderer, { samples: 0 });
+var post = createPost(renderer, { samples: 4 });
 var ctx = { renderer, audio, tweens, overlay, post, ease, sets: {}, set: null, lite: true };
 audio.muted = true;
 ctx.env = new THREE19.PMREMGenerator(renderer).fromScene(new RoomEnvironment2(), 0.04).texture;
@@ -5797,10 +5798,11 @@ function step(dt) {
 function advance(sec, s = 1 / 30) {
   for (let k = 0; k < sec; k += s) step(s);
 }
-var pr = Math.min(1, MAX_PR);
+var pr = MAX_PR;
 var acc = 0;
 var frames = 0;
 var nframe = 0;
+var shadowEvery = 2;
 renderer.shadowMap.autoUpdate = false;
 function adapt(dt) {
   acc += dt;
@@ -5810,9 +5812,11 @@ function adapt(dt) {
   acc = 0;
   frames = 0;
   let np = pr;
-  if (fps < 45) np = Math.max(0.55, pr - (fps < 30 ? 0.25 : 0.12));
-  if (fps < 32 && pr <= 0.56 && post.bloom.enabled) post.bloom.enabled = false;
-  else if (fps > 58) np = Math.min(MAX_PR, pr + 0.08);
+  if (fps < 45) {
+    if (pr > MIN_PR) np = Math.max(MIN_PR, pr - 0.25);
+    else if (shadowEvery < 4) shadowEvery = 4;
+    else if (post.bloom.enabled) post.bloom.enabled = false;
+  } else if (fps > 58) np = Math.min(MAX_PR, pr + 0.1);
   if (Math.abs(np - pr) > 0.01) {
     pr = np;
     renderer.setPixelRatio(pr);
@@ -5823,7 +5827,7 @@ function adapt(dt) {
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   adapt(dt);
-  if (nframe++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
+  if (nframe++ % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
   step(Math.min(dt, 0.05));
   if (ctx.set === lab && portalIn.active) portalIn.render(data.scene, lab.camera, Tin, D, t);
   if (ctx.set === data && portalOut.active) portalOut.render(lab.scene, data.camera, Tout, Sflip, t);
