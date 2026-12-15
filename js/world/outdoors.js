@@ -205,7 +205,7 @@ export function createOutdoors(ctx, scene) {
 
   // ---------- the crops: beating organs on stalks ----------
   const r = rng(42);
-  const organs = [makeHeart({ seed: 7, seg: 20 }), makeKidney({ seed: 8, seg: 18 }), makeLung({ seed: 9, seg: 18 })];
+  const organs = [makeHeart({ seed: 7, seg: 14 }), makeKidney({ seed: 8, seg: 12 }), makeLung({ seed: 9, seg: 12 })];
   const organMeshes = organs.map((o) => { let m; o.traverse((x) => { if (!m && x.isMesh && x.geometry.attributes.position.count > 200) m = x; }); return m; });
   const plants = [];
   const clear = (x, z) => (x > SHELL.x0 - 7.5 && x < SHELL.x1 + 4 && z > SHELL.z0 - 4 && z < SHELL.z1 + 5) || (Math.abs(x + 1) < 3.2 && z > SHELL.z1);
@@ -275,6 +275,7 @@ export function createOutdoors(ctx, scene) {
 
   // ---------- inside/outside switching ----------
   const state = { wind: 0, outside: false, lastBeat: 0 };
+  root.visible = false; // nothing outdoors is drawn while the camera is inside the lab
 
   function setOutside(on) {
     if (state.outside === on) return;
@@ -288,7 +289,7 @@ export function createOutdoors(ctx, scene) {
 
   function update(dt, t, camera) {
     if (!state.outside) return;
-    if ((state.frame = (state.frame || 0) + 1) % 3 === 0) updateCrops(t, state.wind);
+    if ((state.frame = (state.frame || 0) + 1) % (state.slow ? 6 : 3) === 0) updateCrops(t, state.wind);
     birdList.forEach((b, i) => {
       const a = t * 0.18 + b.userData.ph;
       b.position.set(Math.cos(a) * (14 + i), 28 + Math.sin(a * 2 + i) * 2, Math.sin(a) * (10 + i));

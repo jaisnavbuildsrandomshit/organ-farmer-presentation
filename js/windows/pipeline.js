@@ -136,8 +136,8 @@ export function openPipeline(c) {
     scissors.rotation.z = Math.sin(t * 8) * 0.2;
     scissors.visible = st.p > 2.6;
     fill.visible = st.p > 3.7;
-    progress.geometry.dispose();
-    progress.geometry = new THREE.TorusGeometry(0.5, 0.03, 8, 64, Math.max(0.001, Math.min(1, (st.p - 4.6) / 1.0)) * Math.PI * 2);
+    const arc = Math.round(Math.max(0.001, Math.min(1, (st.p - 4.6) / 1.0)) * 120) / 120;
+    if (arc !== st.arc) { st.arc = arc; progress.geometry.dispose(); progress.geometry = new THREE.TorusGeometry(0.5, 0.03, 8, 64, Math.max(0.001, arc) * Math.PI * 2); }
     pig.userData.update(t); heart.userData.update(t); bank.userData.update(t);
     pod.visible = st.p > 5.6;
     // delivery: the drone picks up the pod and flies to the hospital

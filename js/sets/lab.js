@@ -86,11 +86,10 @@ export function createLab(ctx) {
   scene.add(back, front, left, right, ceiling);
 
   // Glossy epoxy floor: a real mirror under a semi-transparent floor.
-  const mirror = new Reflector(new THREE.PlaneGeometry(ROOM.w, ROOM.d), {
+  const mirror = ctx.lite ? null : new Reflector(new THREE.PlaneGeometry(ROOM.w, ROOM.d), {
     clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x8a9499,
   });
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.position.set(0, 0, (ROOM.back + ROOM.front) / 2);
+  if (mirror) { mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0, (ROOM.back + ROOM.front) / 2); }
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), new THREE.MeshPhysicalMaterial({
     color: ctx.lite ? 0x9aa5ab : 0xb9c3c8, roughness: ctx.lite ? 0.18 : 0.25, transparent: !ctx.lite, opacity: ctx.lite ? 1 : 0.8, clearcoat: 1, clearcoatRoughness: 0.05,
   }));

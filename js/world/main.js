@@ -227,19 +227,33 @@ function advance(sec, s = 1 / 30) { for (let k = 0; k < sec; k += s) step(s); }
 // adaptive resolution: drop the pixel ratio when frames get slow, raise it when there is headroom
 let pr = MAX_PR, acc = 0, frames = 0, nframe = 0, shadowEvery = 2;
 renderer.shadowMap.autoUpdate = false; // shadows refresh every other frame (see the loop)
+// Basic-laptop mode: when frames are slow, step down one level at a time, cheapest-looking change first.
+// It never renders below native resolution, so the picture never gets pixelated.
+// Add ?basic to the URL to start in the lightest mode right away.
+let level = 0;
+const LEVELS = [
+  () => { shadowEvery = 4; },                          // 1: shadows refresh less often
+  () => { post.bloom.enabled = false; },               // 2: no glow pass
+  () => {                                              // 3: no MSAA (edges a little sharper/jaggier)
+    for (const rt of [post.composer.renderTarget1, post.composer.renderTarget2]) { rt.samples = 0; rt.dispose(); }
+  },
+  () => { shadowEvery = 10; outdoors.state.slow = true; }, // 4: minimal shadow + crop updates
+];
+function stepDown() { if (level < LEVELS.length) LEVELS[level++](); }
+if (/[?&]basic\b/.test(location.search)) { pr = MIN_PR; renderer.setPixelRatio(pr); post.composer.setPixelRatio(pr); while (level < LEVELS.length) stepDown(); }
+let calm = 0;
 function adapt(dt) {
   acc += dt; frames++;
-  if (acc < 1) return;
+  if (acc < 1.5) return;
   const fps = frames / acc; acc = 0; frames = 0;
+  if (calm > 0) { calm--; return; } // ignore the second after a big change
   let np = pr;
   if (fps < 45) {
     if (pr > MIN_PR) np = Math.max(MIN_PR, pr - 0.25);
-    // already at native resolution: save work elsewhere instead of going blurry/pixelated
-    else if (shadowEvery < 4) shadowEvery = 4;
-    else if (post.bloom.enabled) post.bloom.enabled = false;
-  } else if (fps > 58) np = Math.min(MAX_PR, pr + 0.1);
+    else { stepDown(); calm = 1; }
+  } else if (fps > 58 && level === 0) np = Math.min(MAX_PR, pr + 0.1);
   if (Math.abs(np - pr) > 0.01) {
-    pr = np;
+    pr = np; calm = 1;
     renderer.setPixelRatio(pr);
     post.composer.setPixelRatio(pr);
     post.setSize(window.innerWidth, window.innerHeight);

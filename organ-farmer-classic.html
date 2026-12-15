@@ -2819,14 +2819,16 @@ function createLab(ctx2) {
   ceiling.position.set(0, ROOM.h, (ROOM.back + ROOM.front) / 2);
   ceiling.rotation.x = Math.PI / 2;
   scene.add(back, front, left, right, ceiling);
-  const mirror = new Reflector(new THREE10.PlaneGeometry(ROOM.w, ROOM.d), {
+  const mirror = ctx2.lite ? null : new Reflector(new THREE10.PlaneGeometry(ROOM.w, ROOM.d), {
     clipBias: 3e-3,
     textureWidth: 1024,
     textureHeight: 1024,
     color: 9082009
   });
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.position.set(0, 0, (ROOM.back + ROOM.front) / 2);
+  if (mirror) {
+    mirror.rotation.x = -Math.PI / 2;
+    mirror.position.set(0, 0, (ROOM.back + ROOM.front) / 2);
+  }
   const floor = new THREE10.Mesh(new THREE10.PlaneGeometry(ROOM.w, ROOM.d), new THREE10.MeshPhysicalMaterial({
     color: ctx2.lite ? 10134955 : 12174280,
     roughness: ctx2.lite ? 0.18 : 0.25,
@@ -4440,8 +4442,12 @@ function openPipeline(c) {
     scissors.rotation.z = Math.sin(t2 * 8) * 0.2;
     scissors.visible = st.p > 2.6;
     fill.visible = st.p > 3.7;
-    progress.geometry.dispose();
-    progress.geometry = new THREE16.TorusGeometry(0.5, 0.03, 8, 64, Math.max(1e-3, Math.min(1, (st.p - 4.6) / 1)) * Math.PI * 2);
+    const arc = Math.round(Math.max(1e-3, Math.min(1, (st.p - 4.6) / 1)) * 120) / 120;
+    if (arc !== st.arc) {
+      st.arc = arc;
+      progress.geometry.dispose();
+      progress.geometry = new THREE16.TorusGeometry(0.5, 0.03, 8, 64, Math.max(1e-3, arc) * Math.PI * 2);
+    }
     pig.userData.update(t2);
     heart.userData.update(t2);
     bank.userData.update(t2);
