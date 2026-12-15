@@ -52,9 +52,12 @@ const FilmShader = {
     }`,
 };
 
-export function createPost(renderer) {
+export function createPost(renderer, { samples = 0 } = {}) {
   const size = renderer.getSize(new THREE.Vector2());
-  const composer = new EffectComposer(renderer);
+  const px = renderer.getPixelRatio();
+  const composer = samples
+    ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x * px, size.y * px, { type: THREE.HalfFloatType, samples }))
+    : new EffectComposer(renderer);
   const renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.32, 0.45, 0.9);
   const film = new ShaderPass(FilmShader);

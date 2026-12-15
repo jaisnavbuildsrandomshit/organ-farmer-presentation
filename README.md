@@ -9,6 +9,15 @@ then Settings → Pages → Source: **Deploy from a branch** → branch `claude/
 The page updates a minute after every push.
 
 
+## Two versions
+- **`world.html` / `organ-farmer-world.html`: the ONE CONTINUOUS WORLD version.** No cuts: the camera flies *into* the
+  scientist's monitor (the screen is a real see-through doorway), through a 3D data world where every app is a place,
+  back out of the monitor into the lab, and finally up through the ceiling and the roof into a sunset field of organ crops
+  (real sky scattering, sun shadows). Live: https://jaisnavbuildsrandomshit.github.io/organ-farmer-presentation/world.html
+- **`index.html` / `organ-farmer.html`: the classic version** (cuts + the hybrid HTML desktop).
+
+Both use the same 31 clicks and the same script. Short script: **`BASIC-SCRIPT.md`**.
+
 A clicker-driven 3D presentation for the "Jobs of the Future: Organ Farmer" talk.
 What to say on each click is in **`PRESENTER-SCRIPT.md`**. The design plan is in `PLAN.md`.
 

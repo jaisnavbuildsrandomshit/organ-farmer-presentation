@@ -204,6 +204,15 @@ body.on-desktop #app {
 .photo-panel .file-icon .nm { font: 600 .85vw/1 "Segoe UI", Arial, sans-serif; color: #dff6ff; }
 .photo-panel .frame .cursor { z-index: 5; }
 
+/* ---------- Continuous-world version: the computer's apps are places in a 3D world; text is a glass HUD ---------- */
+body.world-mode #desktop .icons, body.world-mode #desktop .taskbar { display: none; }
+body.world-mode .win { inset: 4% 3% 5% 3% !important; width: auto !important; height: auto !important; box-shadow: none; border-radius: 0; overflow: visible; pointer-events: none; }
+body.world-mode .win.away { opacity: 0 !important; }
+body.world-mode .win-bar { flex: 0 0 auto; background: none; color: #9ff7ee; font: 600 1.05vw/1 "Bahnschrift","Segoe UI",Arial,sans-serif; letter-spacing: .25em; text-transform: uppercase; padding: 0 0 .8vw; text-shadow: 0 0 12px rgba(95,246,232,.6); }
+body.world-mode .win-bar::before { content: ""; display: inline-block; width: .55vw; height: .55vw; border-radius: 50%; background: #5ff6e8; box-shadow: 0 0 10px #5ff6e8; margin-right: .3vw; }
+body.world-mode .win-html .label, body.world-mode .win-html .big-num { text-shadow: 0 2px 18px rgba(0,0,0,.85); }
+body.world-mode .photo-panel { top: 2%; bottom: 2%; right: 0; width: 46%; border-radius: 14px; background: rgba(244,247,248,.94); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+
 </style>
   <script type="importmap">
   {
@@ -302,9 +311,10 @@ var FilmShader = {
     }`
   )
 };
-function createPost(renderer2) {
+function createPost(renderer2, { samples = 0 } = {}) {
   const size = renderer2.getSize(new THREE.Vector2());
-  const composer = new EffectComposer(renderer2);
+  const px = renderer2.getPixelRatio();
+  const composer = samples ? new EffectComposer(renderer2, new THREE.WebGLRenderTarget(size.x * px, size.y * px, { type: THREE.HalfFloatType, samples })) : new EffectComposer(renderer2);
   const renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.32, 0.45, 0.9);
   const film = new ShaderPass(FilmShader);
