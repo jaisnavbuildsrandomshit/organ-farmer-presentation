@@ -92,12 +92,12 @@ export function createLab(ctx) {
   mirror.rotation.x = -Math.PI / 2;
   mirror.position.set(0, 0, (ROOM.back + ROOM.front) / 2);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), new THREE.MeshPhysicalMaterial({
-    color: 0xb9c3c8, roughness: 0.25, transparent: true, opacity: 0.8, clearcoat: 1, clearcoatRoughness: 0.05,
+    color: ctx.lite ? 0x9aa5ab : 0xb9c3c8, roughness: ctx.lite ? 0.18 : 0.25, transparent: !ctx.lite, opacity: ctx.lite ? 1 : 0.8, clearcoat: 1, clearcoatRoughness: 0.05,
   }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0.002, (ROOM.back + ROOM.front) / 2);
   floor.receiveShadow = true;
-  scene.add(mirror, floor);
+  if (ctx.lite) scene.add(floor); else scene.add(mirror, floor);
 
   // steel baseboard
   for (const [w, x, z, ry] of [[ROOM.w, 0, ROOM.back + 0.01, 0], [ROOM.d, -ROOM.w / 2 + 0.01, 0.5, Math.PI / 2], [ROOM.d, ROOM.w / 2 - 0.01, 0.5, -Math.PI / 2]]) {
@@ -128,7 +128,7 @@ export function createLab(ctx) {
   key.position.set(0.4, ROOM.h - 0.1, -1.2);
   key.target.position.set(0, 1.1, ROOM.back);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(ctx.lite ? 1024 : 2048, ctx.lite ? 1024 : 2048);
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.01;
   scene.add(key, key.target);

@@ -114,7 +114,7 @@ export function createOutdoors(ctx, scene) {
   sun.position.copy(sunDir).multiplyScalar(120);
   sun.target.position.set(0, 0, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 260;
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
   sun.shadow.autoUpdate = false;
@@ -209,8 +209,8 @@ export function createOutdoors(ctx, scene) {
   const organMeshes = organs.map((o) => { let m; o.traverse((x) => { if (!m && x.isMesh && x.geometry.attributes.position.count > 200) m = x; }); return m; });
   const plants = [];
   const clear = (x, z) => (x > SHELL.x0 - 7.5 && x < SHELL.x1 + 4 && z > SHELL.z0 - 4 && z < SHELL.z1 + 5) || (Math.abs(x + 1) < 3.2 && z > SHELL.z1);
-  for (let x = -46; x <= 46; x += 1.25) {
-    for (let z = -120; z <= 48; z += 1.0) {
+  for (let x = -46; x <= 46; x += 1.5) {
+    for (let z = -110; z <= 48; z += 1.3) {
       const px = x + (r() - 0.5) * 0.25, pz = z + (r() - 0.5) * 0.3;
       if (clear(px, pz)) continue;
       plants.push({ x: px, z: pz, type: Math.floor(r() * 3), h: 0.95 + r() * 0.4, ph: r(), s: 0.85 + r() * 0.3 });
@@ -288,7 +288,7 @@ export function createOutdoors(ctx, scene) {
 
   function update(dt, t, camera) {
     if (!state.outside) return;
-    updateCrops(t, state.wind);
+    if ((state.frame = (state.frame || 0) + 1) % 2 === 0) updateCrops(t, state.wind);
     birdList.forEach((b, i) => {
       const a = t * 0.18 + b.userData.ph;
       b.position.set(Math.cos(a) * (14 + i), 28 + Math.sin(a * 2 + i) * 2, Math.sin(a) * (10 + i));

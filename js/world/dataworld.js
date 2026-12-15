@@ -43,11 +43,11 @@ export function createDataWorld(ctx) {
   const cam = { pos: new THREE.Vector3(), target: new THREE.Vector3(), drift: 0 };
 
   // glossy floor: a real reflection under a faint glowing grid
-  const mirror = new Reflector(new THREE.PlaneGeometry(1400, 1400), { clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x3a4a52 });
-  mirror.rotation.x = -Math.PI / 2; mirror.position.set(180, -0.06, -30);
+  const mirror = null && new Reflector(new THREE.PlaneGeometry(1400, 1400), { clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x3a4a52 });
   const grid = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ map: gridTex(), emissiveMap: null, transparent: true, opacity: 0.82, roughness: 0.35, metalness: 0.2 }));
   grid.rotation.x = -Math.PI / 2; grid.position.set(180, -0.04, -30);
-  scene.add(mirror, grid);
+  grid.material.opacity = 1; grid.material.transparent = false;
+  scene.add(grid);
   scene.add(new THREE.HemisphereLight(0x9fe8ff, 0x061016, 0.35));
 
   // floating dust so flights between zones feel like moving through space

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organ Farmer — Jobs of the Future</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --teal: #5ff6e8; --deep: #06161c; --ink: #eafcff; --red: #ff6b6b; --gold: #ffd36a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--deep); color: var(--ink); font-family: "Bahnschrift", "Segoe UI", "Helvetica Neue", Arial, sans-serif; cursor: default; user-select: none; }
+body::before { content: ""; position: fixed; inset: 0; background:
+  radial-gradient(ellipse at 80% 10%, rgba(41,197,181,.22), transparent 55%),
+  radial-gradient(ellipse at 10% 95%, rgba(122,215,255,.14), transparent 50%),
+  repeating-linear-gradient(115deg, rgba(122,215,255,.03) 0 2px, transparent 2px 60px); }
+#heart { position: fixed; right: 7vw; top: 50%; width: 30vw; height: 30vw; margin-top: -15vw; pointer-events: none; opacity: 0; transition: opacity .8s; filter: drop-shadow(0 0 4vw rgba(255,40,60,.45)); will-change: transform; }
+#heart.on { opacity: 1; animation: beat .86s infinite; }
+@keyframes beat { 0% { transform: scale(1); } 12% { transform: scale(1.09); } 24% { transform: scale(.98); } 36% { transform: scale(1.05); } 60%, 100% { transform: scale(1); } }
+.slide { position: fixed; inset: 0; padding: 6vh 6vw; display: flex; flex-direction: column; opacity: 0; transform: translateY(24px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+.slide.on { opacity: 1; transform: none; }
+.kicker { font-size: 1.3vw; letter-spacing: .35em; text-transform: uppercase; color: var(--teal); margin-bottom: 1.4vh; text-shadow: 0 0 14px rgba(95,246,232,.5); }
+h1 { font-size: 4.4vw; line-height: 1.05; font-weight: 800; margin-bottom: 3vh; }
+h1 em { font-style: normal; color: var(--teal); }
+.b { opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .4s ease; }
+.b.on { opacity: 1; transform: none; }
+ul.pts { list-style: none; display: flex; flex-direction: column; gap: 2.2vh; font-size: 2.1vw; line-height: 1.3; max-width: 60vw; }
+ul.pts li { padding-left: 2.2vw; position: relative; }
+ul.pts li::before { content: ""; position: absolute; left: 0; top: .55em; width: .8vw; height: .8vw; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+.small { font-size: 1.4vw; opacity: .75; }
+.src { position: absolute; left: 6vw; bottom: 4vh; font-size: .95vw; opacity: .55; }
+.row { display: flex; gap: 2vw; flex: 1; min-height: 0; }
+.card { background: rgba(10,34,42,.82); border: 1px solid rgba(95,246,232,.35); border-radius: 1.2vw; padding: 2.4vh 1.6vw; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.card h3 { font-size: 1.9vw; color: var(--teal); margin-bottom: 1vh; }
+.card p { font-size: 1.35vw; line-height: 1.35; }
+.big { font-size: 9vw; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 0 40px rgba(95,246,232,.45); }
+.stat { display: flex; align-items: baseline; gap: 1.2vw; font-size: 2.4vw; margin-top: 2.2vh; }
+.stat b { font-size: 4.2vw; color: var(--red); }
+.stat b.t { color: var(--teal); }
+/* title */
+.title { justify-content: center; }
+.title .t-big { font-size: 10vw; font-weight: 900; letter-spacing: -.02em; line-height: .9; }
+.title .t-big span { color: var(--teal); }
+/* timeline */
+.tl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2vw; flex: 1; min-height: 0; }
+.tl .card { display: flex; flex-direction: column; gap: 1vh; padding: 1.8vh 1vw; }
+.tl .yr { font-size: 2.8vw; font-weight: 900; color: var(--gold); }
+.tl .what { font-size: 1.25vw; font-weight: 700; }
+.tl .facts { font-size: 1.05vw; line-height: 1.35; opacity: .9; }
+.tl img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: .6vw; background: #0b2730; }
+.tl .noimg { width: 100%; aspect-ratio: 4/3; border-radius: .6vw; background: linear-gradient(135deg,#0d3a44,#0a2229); display: grid; place-items: center; font-size: 3vw; font-weight: 900; color: rgba(95,246,232,.35); }
+.tl .real { font-size: .75vw; letter-spacing: .15em; color: #fff; background: #c1121f; padding: .2vh .5vw; border-radius: .3vw; align-self: flex-start; }
+.tl .cr { font-size: .8vw; opacity: .55; margin-top: auto; }
+/* benefits grid */
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; flex: 1; }
+.grid4 .card { display: flex; gap: 1.4vw; align-items: center; }
+.grid4 .n { font-size: 5vw; font-weight: 900; color: var(--teal); line-height: 1; }
+/* pipeline */
+.pipe { display: flex; gap: .8vw; align-items: stretch; margin-top: 2vh; }
+.pipe .card { flex: 1; text-align: center; padding: 2vh .6vw; }
+.pipe .card h3 { font-size: 1.15vw; }
+.pipe .card p { font-size: 1vw; }
+.pipe .num { font-size: 2.6vw; font-weight: 900; color: var(--gold); }
+.money { margin-top: 4vh; font-size: 2.2vw; }
+.money b { color: var(--gold); }
+/* question */
+.vs { display: flex; gap: 4vw; align-items: center; justify-content: center; flex: 1; }
+.vs .card { width: 26vw; text-align: center; padding: 4vh 2vw; }
+.vs .card h3 { font-size: 2.6vw; }
+.stamp { position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%) rotate(-12deg) scale(2.4); opacity: 0; font-size: 7vw; font-weight: 900; color: var(--red); border: .6vw solid var(--red); padding: 1vh 2vw; border-radius: 1vw; transition: transform .25s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.stamp.on { transform: translate(-50%,-50%) rotate(-12deg) scale(1); opacity: 1; }
+.quote { font-size: 5.4vw; font-weight: 800; line-height: 1.15; max-width: 80vw; }
+.quote span { color: var(--teal); }
+.credits { font-size: 1.15vw; line-height: 1.6; opacity: .85; columns: 2; column-gap: 4vw; margin-top: 3vh; }
+#hint { position: fixed; right: 2vw; bottom: 2vh; font-size: .9vw; opacity: .35; }
+#prog { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--teal); box-shadow: 0 0 10px var(--teal); transition: width .4s; }
+</style>
+</head>
+<body>
+<svg id="heart" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#b3121c"/><stop offset="1" stop-color="#4a0408"/></radialGradient></defs>
+<path d="M100 178C40 132 14 100 14 66c0-26 20-46 45-46 18 0 32 10 41 25 9-15 23-25 41-25 25 0 45 20 45 46 0 34-26 66-86 112z" fill="url(#hg)"/>
+<path d="M58 40c-14 4-24 16-24 30" stroke="rgba(255,255,255,.45)" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+
+<!-- clicks 0–1 -->
+<section class="slide" data-from="0" data-to="1">
+  <div class="kicker">Somewhere in a lab…</div>
+  <h1>Every rat on this shelf is growing<br>a <em>human organ</em>.</h1>
+  <ul class="pts">
+    <li class="b" data-step="1">A heart. A kidney. A lung. An ear.</li>
+    <li class="b" data-step="1">Grown inside animals, using human cells.</li>
+    <li class="b" data-step="1">This is not science fiction. It has already started.</li>
+  </ul>
+</section>
+
+<!-- click 2 -->
+<section class="slide title" data-from="2" data-to="2" data-heart>
+  <div class="kicker">Jobs of the future</div>
+  <div class="t-big">ORGAN<br><span>FARMER</span></div>
+  <p class="small" style="margin-top:3vh">Growing human organs inside animals, to order.</p>
+</section>
+
+<!-- clicks 3–7 -->
+<section class="slide" data-from="3" data-to="7">
+  <div class="kicker">Wait… what kind of farmer?</div>
+  <h1>“Farmer” usually means <em>this</em>:</h1>
+  <ul class="pts">
+    <li class="b" data-step="3">Cows. Corn. A tractor. “Howdy!”</li>
+    <li class="b" data-step="4">Not that kind. We mean the kind that grows organs in a lab.</li>
+    <li class="b" data-step="5">(Security has been called.)</li>
+    <li class="b" data-step="6">(He grows corn.)</li>
+    <li class="b" data-step="7"><b>Organ farmer</b> = part scientist, part farmer: raises animals that grow human organs for patients.</li>
+  </ul>
+</section>
+
+<!-- clicks 8–10 -->
+<section class="slide" data-from="8" data-to="10">
+  <div class="kicker">The problem</div>
+  <h1>The transplant waiting list (USA)</h1>
+  <div class="b" data-step="9"><div class="big" id="count">0</div><div class="small" style="font-size:2vw;margin-top:1vh">people waiting for an organ right now</div></div>
+  <div class="b" data-step="10">
+    <div class="stat"><b class="t">+1</b> new person added every 8–10 minutes</div>
+    <div class="stat"><b>13</b> people die every day while waiting</div>
+    <div class="stat" style="font-size:1.8vw;opacity:.8">There are simply not enough donors.</div>
+  </div>
+  <div class="src">Sources: organdonor.gov, OPTN/SRTR</div>
+</section>
+
+<!-- clicks 11–15 -->
+<section class="slide" data-from="11" data-to="15">
+  <div class="kicker">It's already happening</div>
+  <h1 style="font-size:3.4vw;margin-bottom:2.4vh">From a mouse ear to a pig-organ farm</h1>
+  <div class="tl">
+    <div class="card b" data-step="11"><div class="yr">1997</div><img data-photo="1997-ear-mouse.jpg" alt="Vacanti ear mouse"><span class="real">REAL PHOTO</span><div class="what">The “ear mouse”</div><div class="facts">Ear-shaped cartilage grown under a mouse's skin. Not a real ear, but it shocked the world.</div><div class="cr">Vacanti et al. (1997)</div></div>
+    <div class="card b" data-step="12"><div class="yr">2017</div><img data-photo="2017-chimera-mouse.jpg" alt="Chimeric mouse"><span class="real">REAL PHOTO</span><div class="what">Mouse pancreas grown inside a rat</div><div class="facts">Transplanted into diabetic mice: controlled blood sugar for 370 days.</div><div class="cr">Yamaguchi et al., Nature (2017)</div></div>
+    <div class="card b" data-step="13"><div class="yr">2023</div><div class="noimg">PIG</div><div class="what">Human-cell kidneys in pig embryos</div><div class="facts">Early-stage kidneys made of human cells, grown in pig embryos (Guangzhou, China).</div><div class="cr">Wang et al., Cell Stem Cell (2023)</div></div>
+    <div class="card b" data-step="14"><div class="yr">2025</div><div class="noimg">271</div><div class="what">Tim Andrews: gene-edited pig kidney</div><div class="facts">Lived 271 days with it. Switching off the MAVS gene lets far more human cells survive in an embryo.</div><div class="cr">Mass General Brigham · UT Southwestern, Cell (2025)</div></div>
+    <div class="card b" data-step="15"><div class="yr">TODAY</div><img data-photo="today-united-therapeutics.jpg" alt="United Therapeutics"><span class="real">REAL PHOTO</span><div class="what">Ultra-clean pig farm, Virginia</div><div class="facts">$75–100M facility · ~125 organs a year · FDA trials underway.</div><div class="cr">United Therapeutics · AP (2024)</div></div>
+  </div>
+</section>
+
+<!-- clicks 16–19 -->
+<section class="slide" data-from="16" data-to="19">
+  <div class="kicker">Why organ farms?</div>
+  <h1>Four big benefits</h1>
+  <div class="grid4">
+    <div class="card b" data-step="16"><div class="n">1</div><div><h3>Access</h3><p>No more waiting lists. Organs are grown to order.</p></div></div>
+    <div class="card b" data-step="17"><div class="n">2</div><div><h3>Your own cells</h3><p>Made from the patient's own cells, so the body is far less likely to reject it.</p></div></div>
+    <div class="card b" data-step="18"><div class="n">3</div><div><h3>Cheaper long-term</h3><p>Dialysis ≈ $94,000 a year. A farmed organ ≈ $1M (reported). It pays for itself in about 10 years.</p></div></div>
+    <div class="card b" data-step="19"><div class="n">4</div><div><h3>Ends the black market</h3><p>WHO: 5–10% of kidney transplants worldwide involve trafficking. A legal supply takes that away.</p></div></div>
+  </div>
+</section>
+
+<!-- clicks 20–21 -->
+<section class="slide" data-from="20" data-to="21">
+  <div class="kicker">The business</div>
+  <h1>How an organ farm works</h1>
+  <div class="pipe b" data-step="20">
+    <div class="card"><div class="num">1</div><h3>Hospital order</h3><p>A patient needs a kidney</p></div>
+    <div class="card"><div class="num">2</div><h3>Patient cells</h3><p>A small sample is taken</p></div>
+    <div class="card"><div class="num">3</div><h3>Stem cells</h3><p>Turned into stem cells</p></div>
+    <div class="card"><div class="num">4</div><h3>Empty slot</h3><p>CRISPR: animal embryo without that organ</p></div>
+    <div class="card"><div class="num">5</div><h3>Inject</h3><p>Human cells fill the slot</p></div>
+    <div class="card"><div class="num">6</div><h3>Grow</h3><p>The organ grows inside the animal</p></div>
+    <div class="card"><div class="num">7</div><h3>Harvest</h3><p>Packed and shipped</p></div>
+  </div>
+  <div class="money b" data-step="21">Delivered to the hospital → <b>the hospital pays the farm.</b></div>
+</section>
+
+<!-- clicks 22–25 -->
+<section class="slide" data-from="22" data-to="25">
+  <div class="kicker">The job</div>
+  <h1>Organ Farmer <span style="font-size:2.2vw;opacity:.7">· expected by the 2040s</span></h1>
+  <div class="row">
+    <div class="card b" data-step="23" style="flex:1"><h3>Daily tasks</h3><p>• Monitor how the organs are growing<br>• Keep the farm completely sterile<br>• Care for the animals<br>• Handle hospital orders</p></div>
+    <div class="card b" data-step="24" style="flex:1"><h3>Skills</h3><p>• Biology and genetics (CRISPR)<br>• Veterinary care<br>• Data and AI<br>• Ethics</p></div>
+    <div class="card b" data-step="25" style="flex:1"><h3>Education &amp; jobs today</h3><p>Biotech or vet-science degree + lab certification.<br><br>Closest today: animal technician at a pig-organ facility (≈ $45–51k/yr), research vet, barrier technician.</p></div>
+  </div>
+</section>
+
+<!-- click 26 -->
+<section class="slide" data-from="26" data-to="26">
+  <div class="kicker">The big question</div>
+  <h1>Is a human organ grown in an animal a…</h1>
+  <div class="vs">
+    <div class="card"><h3>DRUG?</h3><p>Pig organs are regulated like a drug by the FDA.</p></div>
+    <div class="card"><h3>HUMAN ORGAN?</h3><p>Selling human organs is illegal in the US (NOTA, 1984).</p></div>
+  </div>
+  <div class="stamp" id="stamp">UNDECIDED</div>
+</section>
+
+<!-- clicks 27–28 -->
+<section class="slide" data-from="27" data-to="28">
+  <div class="kicker">Meanwhile…</div>
+  <h1 class="b" data-step="27">The farmer is back. In a lab coat.</h1>
+  <div class="quote b" data-step="27">“I'm <span>certified</span> now.”</div>
+  <p class="small b" data-step="28" style="margin-top:4vh;font-size:2vw">(facepalm)</p>
+</section>
+
+<!-- click 29 -->
+<section class="slide title" data-from="29" data-to="29" data-heart>
+  <div class="quote">The farmers of the future won't grow crops.<br>They'll grow… <span>you</span>.</div>
+</section>
+
+<!-- click 30 -->
+<section class="slide" data-from="30" data-to="30">
+  <div class="kicker">Organ Farmer · Jobs of the Future</div>
+  <h1>Thank you! <em>Questions?</em></h1>
+  <p class="small">Presented by: [ group member names ]</p>
+  <div class="credits">
+    Yamaguchi et al., <i>Nature</i> (2017): mouse pancreas grown in rats<br>
+    Wang et al., <i>Cell Stem Cell</i> (2023): humanized kidneys in pig embryos<br>
+    Mass General Brigham (2025): Tim Andrews pig-kidney transplant<br>
+    UT Southwestern, <i>Cell</i> (2025): MAVS gene and chimeras<br>
+    Vacanti mouse (1997) · organdonor.gov · OPTN/SRTR · GAO (2026)<br>
+    United Therapeutics / Revivicor, eGenesis · NOTA (1984)<br>
+    WHO (2007) trafficking estimate · USRDS dialysis costs<br>
+    Photos: Wikipedia / Wikimedia Commons (see assets/photos/credits.txt)
+  </div>
+</section>
+
+<div id="hint">→ / click: next · ← back · F fullscreen</div>
+<div id="prog"></div>
+<script src="js/deck.js"></script>
+</body>
+</html>

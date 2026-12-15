@@ -205,3 +205,16 @@ body.world-mode .win-bar { flex: 0 0 auto; background: none; color: #9ff7ee; fon
 body.world-mode .win-bar::before { content: ""; display: inline-block; width: .55vw; height: .55vw; border-radius: 50%; background: #5ff6e8; box-shadow: 0 0 10px #5ff6e8; margin-right: .3vw; }
 body.world-mode .win-html .label, body.world-mode .win-html .big-num { text-shadow: 0 2px 18px rgba(0,0,0,.85); }
 body.world-mode .photo-panel { top: 2%; bottom: 2%; right: 0; width: 46%; border-radius: 14px; background: rgba(244,247,248,.94); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+
+/* deck-style caption card (world version) */
+#caption { position: absolute; left: 3vw; bottom: 4vh; max-width: 42vw; padding: 1.6vh 1.6vw 1.8vh; border-radius: 14px;
+  background: rgba(6, 22, 28, 0.72); border: 1px solid rgba(95, 246, 232, 0.35); box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  color: #eafcff; font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif; z-index: 5; pointer-events: none;
+  opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .35s ease; }
+#caption.on { opacity: 1; transform: none; }
+#caption .k { font-size: .95vw; letter-spacing: .3em; text-transform: uppercase; color: #5ff6e8; margin-bottom: .6vh; }
+#caption .h { font-size: 2.3vw; font-weight: 800; line-height: 1.1; }
+#caption ul { list-style: none; margin: .9vh 0 0; padding: 0; }
+#caption li { font-size: 1.25vw; line-height: 1.4; padding-left: 1.2vw; position: relative; opacity: .92; }
+#caption li::before { content: ""; position: absolute; left: 0; top: .6em; width: .45vw; height: .45vw; border-radius: 50%; background: #5ff6e8; }
+body.world-mode .win { inset: 4% 3% 30% 3% !important; }

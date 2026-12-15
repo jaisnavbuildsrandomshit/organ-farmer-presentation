@@ -12,6 +12,8 @@ import { createOutdoors } from './outdoors.js';
 import { createDataWorld } from './dataworld.js';
 import { createPortal } from './portal.js';
 import { beats } from './beats.js';
+import { createCaptions } from './captions.js';
+const captions = createCaptions();
 
 // ONE continuous world: the lab (inside a real building in a sunset organ field) and the
 // computer's data world, joined by a see-through doorway in the monitor. No cuts.
@@ -19,22 +21,24 @@ import { beats } from './beats.js';
 RectAreaLightUniformsLib.init();
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const MAX_PR = Math.min(window.devicePixelRatio, 1.5);
+renderer.setPixelRatio(MAX_PR);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.getElementById('app').appendChild(renderer.domElement);
 document.body.classList.add('world-mode');
 
 const audio = new AudioEngine();
 const tweens = new Tweens();
 const overlay = createOverlay();
-const post = createPost(renderer, { samples: 4 });
+const post = createPost(renderer, { samples: 2 });
 
-const ctx = { renderer, audio, tweens, overlay, post, ease, sets: {}, set: null };
+const ctx = { renderer, audio, tweens, overlay, post, ease, sets: {}, set: null, lite: true };
+audio.muted = true; // no sound in this version (M turns it on)
 ctx.env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 
 ctx.useSet = (name) => {
@@ -167,14 +171,14 @@ ctx.useSet('lab');
 ctx.resetAll();
 
 const director = new Director(ctx, beats);
-director.onChange = (i) => overlay.setCounter(`${i} / ${beats.length - 1}`);
+director.onChange = (i) => { overlay.setCounter(`${i} / ${beats.length - 1}`); captions.show(i); };
 renderer.compile(lab.scene, lab.camera);
 renderer.compile(data.scene, data.camera);
 overlay.ready();
 
 // ---------- input ----------
 let digits = '';
-function go(fn) { audio.init(); document.body.classList.add('playing'); fn(); }
+function go(fn) { document.body.classList.add('playing'); fn(); }
 window.addEventListener('keydown', (e) => {
   const k = e.key;
   if (/^[0-9]$/.test(k)) { digits += k; return; }
@@ -184,7 +188,8 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(() => director.prev()); }
   else if (k === 'r' || k === 'R') go(() => director.replay());
   else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
-  else if (k === 'm' || k === 'M') audio.toggleMute();
+  else if (k === 'm' || k === 'M') { audio.init(); audio.toggleMute(); }
+  else if (k === 't' || k === 'T') captions.toggle();
   else if (k === 'h' || k === 'H') overlay.toggleCounter();
   else if (k === 'b' || k === 'B') overlay.toggleBlack();
 });
@@ -218,8 +223,26 @@ function step(dt) {
   }
 }
 function advance(sec, s = 1 / 30) { for (let k = 0; k < sec; k += s) step(s); }
+// adaptive resolution: drop the pixel ratio when frames get slow, raise it when there is headroom
+let pr = MAX_PR, acc = 0, frames = 0;
+function adapt(dt) {
+  acc += dt; frames++;
+  if (acc < 1) return;
+  const fps = frames / acc; acc = 0; frames = 0;
+  let np = pr;
+  if (fps < 45) np = Math.max(0.6, pr - (fps < 30 ? 0.25 : 0.12));
+  else if (fps > 58) np = Math.min(MAX_PR, pr + 0.08);
+  if (Math.abs(np - pr) > 0.01) {
+    pr = np;
+    renderer.setPixelRatio(pr);
+    post.composer.setPixelRatio(pr);
+    post.setSize(window.innerWidth, window.innerHeight);
+  }
+}
 renderer.setAnimationLoop(() => {
-  step(Math.min(clock.getDelta(), 0.05));
+  const dt = clock.getDelta();
+  adapt(dt);
+  step(Math.min(dt, 0.05));
   if (ctx.set === lab && portalIn.active) portalIn.render(data.scene, lab.camera, Tin, D, t);
   if (ctx.set === data && portalOut.active) portalOut.render(lab.scene, data.camera, Tout, Sflip, t);
   post.render(0, t);
