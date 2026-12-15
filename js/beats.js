@@ -54,7 +54,10 @@ const CREDITS = `
   <p>United Therapeutics / Revivicor, eGenesis trial announcements · NOTA (1984)</p>
   <p>WHO (2007) organ trafficking estimate · USRDS dialysis costs</p>
   <h2>PHOTOS</h2>
-  <p>see assets/photos/credits.txt</p>
+  <p>"Vacanti mouse" (1997), via Wikipedia</p>
+  <p>Chimeric mouse with pups, Wikimedia Commons</p>
+  <p>United Therapeutics facilities, Wikimedia Commons</p>
+  <p>other photos: see assets/photos/credits.txt</p>
   <div class="end">THANK YOU</div>
   <div style="height:30vh"></div>`;
 
@@ -334,6 +337,7 @@ export const beats = [
       c.audio.whoosh();
       cut(c, lab, [S.x, S.y, S.z + 0.44], [S.x, S.y, S.z]);
       c.camTo(lab.cam, { pos: [0, 1.65, 4.3], target: [0, 1.5, 0.2] }, 3.2, { delay: 0.05, ease: c.ease.inOut });
+      c.tweenValue(lab.state, 'dim', 1, 1.6, { delay: 1.4, ch: 'lab-dim' });
       c.tweenValue(A, 'badge', 1, 1.3, { delay: 2.6, ease: c.ease.out });
       c.tweens.wait(2.7, () => c.audio.sparkle());
     },
@@ -397,6 +401,7 @@ export const beats = [
       const lab = c.sets.lab, A = lab.act3.st, f = lab.farmer, s = lab.scientist;
       c.overlay.stamp(false);
       c.tweenValue(c.post.u.uDesat, 'value', 0, 0.5, { ch: 'desat' });
+      c.tweenValue(lab.state, 'dim', 0, 0.25, { ch: 'lab-dim' });
       c.tweenValue(A, 'ped', 0, 0.8);
       c.tweenValue(A, 'heart', 0, 0.4);
       cut(c, lab, [0.6, 1.6, 4.6], [-0.6, 1.15, 0.6], { pos: [0.4, 1.58, 4.2], target: [-0.6, 1.15, 0.6], dur: 10 });

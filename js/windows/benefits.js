@@ -46,7 +46,7 @@ export function openAccess(c) {
     });
   };
   const w = desk.open({
-    id: 'access', title: 'Waiting list', rect: GRID[0], mini,
+    id: 'access', title: 'Order an organ', rect: GRID[0], mini,
     html: `<div class="label" style="left:4%;top:6%;font-size:1.6vw">1 · Access</div>
            <div class="tag" style="left:4%;top:17%">no more waiting list</div>
            <div class="order-btn">ORDER ORGAN</div>
@@ -94,7 +94,7 @@ export function openOwnCells(c) {
            <div class="label" style="left:8%;bottom:8%;color:#29c5b5">patient</div>
            <div class="label" style="right:8%;bottom:8%;color:#7ad7ff">organ</div>
            <div class="cross show" style="right:5%;top:7%">✕ rejection risk</div>
-           <div class="check hide" style="right:6%;top:30%">✓ MATCH</div>`,
+           <div class="check hide" style="left:4%;top:30%">✓ MATCH</div>`,
   });
   c.tweenValue(st, 'k', 1, 1.8, { delay: 0.5 });
   c.tweenValue(st, 'lock', 1, 0.5, { delay: 2.3, done: () => { c.audio.chime([880, 1320]); w.$('.check').classList.add('show'); const x = w.$('.cross'); x.classList.remove('show'); x.classList.add('hide'); } });

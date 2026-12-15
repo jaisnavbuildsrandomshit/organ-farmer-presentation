@@ -133,6 +133,7 @@ export function createLab(ctx) {
   key.shadow.normalBias = 0.01;
   scene.add(key, key.target);
   const hemi = new THREE.HemisphereLight(0xeaf4f8, 0x6a757b, 0.3);
+  const hemiBase = hemi.intensity;
   scene.add(hemi);
 
   // ---------- Shelf + specimens ----------
@@ -225,6 +226,7 @@ export function createLab(ctx) {
     state.lastPhase = 0;
     state.doorOpen = 0;
     state.alarm = 0;
+    state.dim = 0;
     state.shake = 0;
     state.nextKey = 0;
     door.userData.setOpen(0);
@@ -275,15 +277,19 @@ export function createLab(ctx) {
     // alarm: dim the room, spin a red light, pulse red
     const al = state.alarm;
     const pulse = 0.5 + 0.5 * Math.sin(t * 10);
+    // act 3 "projector mode" dims the room so the holograms read
+    const dm = state.dim || 0;
+    const lightK = (1 - 0.82 * al) * (1 - 0.88 * dm), glowK = (1 - 0.8 * al) * (1 - 0.85 * dm);
     for (const p of panels) if (p !== flickerPanel) {
-      p.light.intensity = p.base * (1 - 0.82 * al);
-      p.glow.material.emissiveIntensity = 4 * (1 - 0.8 * al);
+      p.light.intensity = p.base * lightK;
+      p.glow.material.emissiveIntensity = 4 * glowK;
     }
-    if (al > 0) {
-      flickerPanel.light.intensity *= 1 - 0.82 * al;
-      flickerPanel.glow.material.emissiveIntensity *= 1 - 0.8 * al;
+    if (al > 0 || dm > 0) {
+      flickerPanel.light.intensity *= lightK;
+      flickerPanel.glow.material.emissiveIntensity *= glowK;
     }
-    key.intensity = 30 * (1 - 0.75 * al);
+    hemi.intensity = hemiBase * (1 - 0.7 * dm);
+    key.intensity = 30 * (1 - 0.75 * al) * (1 - 0.8 * dm);
     redSpot.intensity = 90 * al;
     redTarget.position.set(siren.position.x + Math.cos(t * 5) * 4, 0.5, siren.position.z + Math.sin(t * 5) * 4);
     redFill.intensity = (3 + 5 * pulse) * al;

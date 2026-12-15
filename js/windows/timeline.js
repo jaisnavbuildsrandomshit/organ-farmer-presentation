@@ -7,12 +7,14 @@ import { rng } from '../lib/noise.js';
 // the right half of the window is a "Photos" panel that shows the real photo from assets/photos/.
 
 const GAP = 4.5;
+// the single-file build embeds the photos in window.__PHOTOS; the dev version loads them from assets/photos/
+export const photoURL = (name) => (window.__PHOTOS && window.__PHOTOS[name]) || `assets/photos/${name}`;
 export const MILESTONES = [
-  { year: '1997', what: 'The “ear mouse”', facts: ['ear-shaped cartilage', 'not a real ear'], photo: '1997-ear-mouse.jpg', credit: 'Vacanti et al. (1997)' },
-  { year: '2017', what: 'Mouse pancreas grown inside a rat', facts: ['370 days', 'blood sugar controlled in diabetic mice'], photo: '2017-rat-pancreas.jpg', credit: 'Yamaguchi et al., Nature (2017)' },
-  { year: '2023', what: 'Human-cell kidneys in pig embryos', facts: ['early-stage kidneys', 'Guangzhou, China'], photo: '2023-pig-embryo-kidney.jpg', credit: 'Wang et al., Cell Stem Cell (2023)' },
-  { year: '2025', what: 'Tim Andrews: gene-edited pig kidney', facts: ['<span class="days">0</span> days', '<span class="mavs"><span class="sw"></span>MAVS gene</span>'], photo: '2025-tim-andrews.jpg', credit: 'Mass General Brigham (2025) · UT Southwestern, Cell (2025)' },
-  { year: 'TODAY', what: 'Ultra-clean pig farm, Virginia', facts: ['$75–100M', '~125 organs / year', 'FDA trials underway'], photo: 'today-pig-farm.jpg', credit: 'United Therapeutics · AP (2024)' },
+  { year: '1997', what: 'The “ear mouse”', facts: ['ear-shaped cartilage', 'not a real ear'], photos: [['1997-ear-mouse.jpg', 'The real “ear mouse” — cartilage grown in an ear-shaped mold under its skin']], credit: 'Vacanti et al. (1997)' },
+  { year: '2017', what: 'Mouse pancreas grown inside a rat', facts: ['370 days', 'blood sugar controlled in diabetic mice'], photos: [['2017-rat-pancreas.jpg', 'Mouse pancreas grown inside a rat'], ['2017-chimera-mouse.jpg', 'Real chimeric lab mouse — cells from two embryos mixed, the same trick used in 2017']], credit: 'Yamaguchi et al., Nature (2017)' },
+  { year: '2023', what: 'Human-cell kidneys in pig embryos', facts: ['early-stage kidneys', 'Guangzhou, China'], photos: [['2023-pig-embryo-kidney.jpg', 'Human-cell kidney in a pig embryo']], credit: 'Wang et al., Cell Stem Cell (2023)' },
+  { year: '2025', what: 'Tim Andrews: gene-edited pig kidney', facts: ['<span class="days">0</span> days', '<span class="mavs"><span class="sw"></span>MAVS gene</span>'], photos: [['2025-tim-andrews.jpg', 'Tim Andrews after his pig-kidney transplant'], ['2025-pig-kidney.jpg', 'Gene-edited pig kidney transplant']], credit: 'Mass General Brigham (2025) · UT Southwestern, Cell (2025)' },
+  { year: 'TODAY', what: 'Ultra-clean pig farm, Virginia', facts: ['$75–100M', '~125 organs / year', 'FDA trials underway'], photos: [['today-pig-farm.jpg', 'Inside the ultra-clean pig facility'], ['today-united-therapeutics.jpg', 'United Therapeutics — the company building organ pig farms']], credit: 'United Therapeutics · AP (2024)' },
 ];
 
 function yearSprite(text) {
@@ -212,7 +214,7 @@ export function openTimeline(c) {
     id: 'timeline', title: 'Research — Timeline', rect: [4, 4, 92, 80], mini,
     html: `<div class="photo-panel"><div class="year"></div><div class="what"></div><div class="frame"></div><div class="facts"></div><div class="credit"></div></div>`,
   });
-  w.body.style.right = '46%';
+  w.body.style.right = '54%';
   const panel = w.$('.photo-panel');
 
   function showPanel(i) {
@@ -223,11 +225,54 @@ export function openTimeline(c) {
     panel.querySelector('.credit').textContent = 'Source: ' + m.credit;
     const frame = panel.querySelector('.frame');
     frame.innerHTML = '';
-    const img = new Image();
-    img.alt = m.what;
-    img.onerror = () => { frame.innerHTML = `<div class="nophoto">add photo:<br>assets/photos/${m.photo}</div>`; };
-    img.src = `assets/photos/${m.photo}`;
-    frame.appendChild(img);
+    const token = (showPanel.token = (showPanel.token || 0) + 1);
+    clearInterval(showPanel.timer);
+    // try every photo for this milestone; show the ones that exist, cycling like a slideshow
+    const loaded = [];
+    let shown = -1, failed = 0;
+    const showSlide = (k) => {
+      if (!panel.isConnected) { clearInterval(showPanel.timer); return; }
+      if (showPanel.token !== token || !loaded.length) return;
+      shown = k % loaded.length;
+      const [img, cap] = loaded[shown];
+      const slide = document.createElement('div'); slide.className = 'slide';
+      const blur = document.createElement('div'); blur.className = 'blur'; blur.style.backgroundImage = `url("${img.src}")`;
+      const pic = img.cloneNode(); pic.alt = cap;
+      slide.append(blur, pic);
+      slide.insertAdjacentHTML('beforeend', `<div class="real">REAL PHOTO</div><div class="fname">${cap}</div>`);
+      frame.querySelectorAll('.slide').forEach((o) => { o.classList.add('out'); setTimeout(() => o.remove(), 700); });
+      frame.querySelector('.nophoto')?.remove();
+      frame.appendChild(slide);
+      c.audio.tick?.(0.6);
+    };
+    // the scientist "opens" the photo: a file icon appears, his cursor double-clicks it, the photo pops open
+    function openFile(file, then) {
+      const ic = document.createElement('div'); ic.className = 'file-icon';
+      ic.innerHTML = `<div class="doc"><span>JPG</span></div><div class="nm">${file}</div>`;
+      const cur = document.createElement('div'); cur.className = 'cursor'; cur.style.left = '88%'; cur.style.top = '90%';
+      frame.append(ic, cur);
+      requestAnimationFrame(() => requestAnimationFrame(() => { cur.style.left = '51%'; cur.style.top = '50%'; }));
+      setTimeout(() => { if (showPanel.token !== token) return; ic.classList.add('sel'); c.audio.tick?.(0.8); }, 1050);
+      setTimeout(() => { if (showPanel.token !== token) return; c.audio.tick?.(0.8); }, 1250);
+      setTimeout(() => {
+        if (showPanel.token !== token) return;
+        ic.remove(); cur.remove(); then();
+      }, 1450);
+    }
+    m.photos.forEach(([file, cap]) => {
+      const img = new Image();
+      img.onload = () => {
+        if (showPanel.token !== token) return;
+        loaded.push([img, cap]);
+        if (loaded.length === 1) openFile(file, () => showSlide(0));
+        if (loaded.length === 2) showPanel.timer = setInterval(() => { if (shown >= 0) showSlide(shown + 1); }, 4500);
+      };
+      img.onerror = () => {
+        if (showPanel.token !== token) return;
+        if (++failed === m.photos.length) frame.innerHTML = `<div class="nophoto">add photo:<br>assets/photos/${m.photos[0][0]}</div>`;
+      };
+      img.src = photoURL(file);
+    });
     panel.animate([{ opacity: 0, transform: 'translateX(20px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
   }
 
@@ -237,8 +282,8 @@ export function openTimeline(c) {
     dio.forEach((d, i) => { d.rotation.y = Math.sin(t * 0.3 + i) * 0.35; });
     marks.forEach((m, i) => { m.bar.material.emissiveIntensity = i === state.level ? 1.2 + 0.5 * Math.sin(t * 4) : 0.25; });
     islets.material.opacity = state.level === 1 ? 1 : 0;
-    camera.position.set(1.5, state.camY + 1.0, 8.6);
-    camera.lookAt(1.5, state.camY - 0.1, 0);
+    camera.position.set(2.0, state.camY + 1.2, 11.5);
+    camera.lookAt(2.0, state.camY - 0.1, 0);
     if (mavs.lastF !== mavs.f) { mavs.emb.setHuman(mavs.f); mavs.lastF = mavs.f; }
     const days = w.$('.days');
     if (days) days.textContent = Math.round(mavs.days);
