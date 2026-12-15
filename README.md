@@ -1,5 +1,14 @@
 # Organ Farmer: 3D presentation (Three.js)
 
+## Live page (GitHub Pages)
+
+**https://jaisnavbuildsrandomshit.github.io/organ-farmer-presentation/**
+
+To turn it on (one time): the repo must be **public** (Settings → General → Danger Zone → Change visibility),
+then Settings → Pages → Source: **Deploy from a branch** → branch `claude/zen-mayer-dxknb6` (or `main` after merging), folder **/ (root)** → Save.
+The page updates a minute after every push.
+
+
 A clicker-driven 3D presentation for the "Jobs of the Future: Organ Farmer" talk.
 What to say on each click is in **`PRESENTER-SCRIPT.md`**. The design plan is in `PLAN.md`.
 
