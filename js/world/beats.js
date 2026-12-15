@@ -284,7 +284,7 @@ export const beats = [
       const lab = c.sets.lab, S = lab.screenPos, W = c.world, data = c.sets.desktop;
       lab.cam.drift = 0;
       W.portalIn.active = true;
-      c.camTo(lab.cam, { pos: [S.x + 0.36, S.y + 0.2, S.z + 0.62], target: [S.x, S.y, S.z] }, 2.0, {
+      c.camTo(lab.cam, { pos: [S.x + 0.36, S.y + 0.2, S.z + 0.62], target: [S.x, S.y, S.z] }, 2.4, {
         done: () => c.camTo(lab.cam, { pos: [S.x, S.y, S.z + 0.03], target: [S.x, S.y, S.z - 1] }, 1.3, {
           ease: c.ease.in,
           done: () => {
@@ -297,8 +297,8 @@ export const beats = [
           },
         }),
       });
-      c.tweenValue(W.portalIn.uniforms.uMix, 'value', 1, 1.3, { delay: 0.9, ch: 'pixels', ease: c.ease.linear });
-      c.tweens.wait(1.0, () => c.audio.glitch(0.5));
+      c.tweenValue(W.portalIn.uniforms.uMix, 'value', 1, 1.2, { delay: 1.9, ch: 'pixels', ease: c.ease.linear });
+      c.tweens.wait(1.9, () => c.audio.glitch(0.5));
       c.tweens.wait(2.4, () => c.audio.whoosh());
     },
   },

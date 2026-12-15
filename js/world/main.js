@@ -146,7 +146,7 @@ data.exit.userData.onScale = null;
 
 // ---------- inside / outside ----------
 const labLook = { bg: lab.scene.background, fog: lab.scene.fog, env: lab.scene.environment, envI: lab.scene.environmentIntensity };
-const outFog = new THREE.FogExp2(0xc99a7a, 0.0028);
+const outFog = new THREE.FogExp2(0xc99a7a, 0.0018);
 let outside = null;
 function setOutside(on, force = false) {
   if (outside === on && !force) return;

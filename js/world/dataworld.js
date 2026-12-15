@@ -20,7 +20,7 @@ function gridTex() {
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
   g.fillStyle = '#050d12'; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = 'rgba(95,246,232,0.22)'; g.lineWidth = 2;
+  g.strokeStyle = 'rgba(95,246,232,0.38)'; g.lineWidth = 2;
   for (let i = 0; i <= 512; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
   g.strokeStyle = 'rgba(95,246,232,0.07)'; g.lineWidth = 1;
   for (let i = 32; i < 512; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
@@ -35,7 +35,7 @@ export function createDataWorld(ctx) {
   const wins = new Map();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x040b10);
+  scene.background = new THREE.Color(0x06121a);
   scene.fog = new THREE.FogExp2(0x061016, 0.0095);
   scene.environment = ctx.env;
   scene.environmentIntensity = 0.6;

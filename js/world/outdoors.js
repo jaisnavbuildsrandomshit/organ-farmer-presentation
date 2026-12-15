@@ -96,7 +96,7 @@ export function createOutdoors(ctx, scene) {
   const sky = new Sky();
   sky.scale.setScalar(1000);
   const su = sky.material.uniforms;
-  su.turbidity.value = 5.5;
+  su.turbidity.value = 3.2;
   su.rayleigh.value = 2.4;
   su.mieCoefficient.value = 0.006;
   su.mieDirectionalG.value = 0.86;
@@ -250,8 +250,8 @@ export function createOutdoors(ctx, scene) {
       E.set(sway * 0.4, p.ph * 6 + 2.6, sway - 0.6); Q.setFromEuler(E); P.y = 0.45 * p.h; M.compose(P, Q, S); leaves.setMatrixAt(i * 2 + 1, M);
       const topX = -Math.sin(sway) * p.h, topY = Math.cos(sway) * p.h, topZ = Math.sin(sway * 0.4) * p.h;
       const beat = p.type === 0 ? lubdub(((t / 0.86) + p.ph) % 1) : 0.5 + 0.5 * Math.sin(t * 2 + p.ph * 6);
-      const s = 0.17 * p.s * (1 + (p.type === 0 ? 0.09 : 0.03) * beat);
-      P.set(p.x + topX, topY + 0.12, p.z + topZ);
+      const s = 0.34 * p.s * (1 + (p.type === 0 ? 0.09 : 0.03) * beat);
+      P.set(p.x + topX, topY + 0.2, p.z + topZ);
       E.set(sway * 0.4, p.ph * 6, sway); Q.setFromEuler(E);
       S.set(s, s, s);
       M.compose(P, Q, S);
