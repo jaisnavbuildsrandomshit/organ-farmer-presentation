@@ -44,7 +44,7 @@ const CREDITS = `
   <h1>ORGAN FARMER</h1>
   <p style="letter-spacing:.4em;opacity:.8">JOBS OF THE FUTURE</p>
   <h2>PRESENTED BY</h2>
-  <p>[ group member names ]</p>
+  <p>Jaisnav Mohapatra<br>Dhruv Jain<br>Dhairya Bohra<br>Ananya Bohara</p>
   <h2>SOURCES</h2>
   <p>Yamaguchi et al., <i>Nature</i> (2017): mouse pancreas grown in rats</p>
   <p>Wang et al., <i>Cell Stem Cell</i> (2023): humanized kidneys in pig embryos</p>

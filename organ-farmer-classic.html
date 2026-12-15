@@ -22,9 +22,14 @@ body.playing { cursor: none; }
 /* Start screen */
 #start {
   position: absolute; inset: 0; background: #000;
-  display: flex; align-items: center; justify-content: center;
-  transition: opacity 1.2s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh;
+  transition: opacity 1.2s ease; color: #eafcff; font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
 }
+#start .s-kicker { font-size: 1.3vw; letter-spacing: .6em; padding-left: .6em; text-transform: uppercase; color: #5ff6e8; }
+#start .s-title { font-size: 6.5vw; font-weight: 800; letter-spacing: .06em; line-height: 1; }
+#start .s-names { display: flex; flex-wrap: wrap; justify-content: center; gap: .8vw 2.4vw; font-size: 1.7vw; margin: 1.5vh 0 5vh; opacity: .9; }
+#start .s-names span { padding: .5vh 1.2vw; border: 1px solid rgba(95,246,232,.4); border-radius: 999px; }
+#title .t-names { text-shadow: 0 2px 10px rgba(0,0,0,.95), 0 0 24px rgba(0,0,0,.8); margin-top: 1.4em; font-size: 1.7vw; letter-spacing: .12em; font-weight: 600; opacity: .92; animation: title-in .6s steps(4) .25s both; }
 #start.gone { opacity: 0; }
 #start-hint { color: #555; font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; }
 
@@ -255,8 +260,14 @@ body.world-mode .win { inset: 4% 3% 30% 3% !important; }
     <div id="title" class="hidden">
       <div class="t-small">JOBS OF THE FUTURE</div>
       <div class="t-big" data-text="ORGAN FARMER">ORGAN FARMER</div>
+      <div class="t-names">Jaisnav Mohapatra · Dhruv Jain · Dhairya Bohra · Ananya Bohara</div>
     </div>
-    <div id="start"><span id="start-hint">loading…</span></div>
+    <div id="start">
+      <div class="s-kicker">Jobs of the Future</div>
+      <div class="s-title">ORGAN FARMER</div>
+      <div class="s-names"><span>Jaisnav Mohapatra</span><span>Dhruv Jain</span><span>Dhairya Bohra</span><span>Ananya Bohara</span></div>
+      <span id="start-hint">loading…</span>
+    </div>
     <div id="blackout" class="hidden"></div>
     <div id="beat-counter" class="hidden"></div>
   </div>
@@ -4519,7 +4530,7 @@ var CREDITS = `
   <h1>ORGAN FARMER</h1>
   <p style="letter-spacing:.4em;opacity:.8">JOBS OF THE FUTURE</p>
   <h2>PRESENTED BY</h2>
-  <p>[ group member names ]</p>
+  <p>Jaisnav Mohapatra<br>Dhruv Jain<br>Dhairya Bohra<br>Ananya Bohara</p>
   <h2>SOURCES</h2>
   <p>Yamaguchi et al., <i>Nature</i> (2017): mouse pancreas grown in rats</p>
   <p>Wang et al., <i>Cell Stem Cell</i> (2023): humanized kidneys in pig embryos</p>
