@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { tileTextures, ceilingTexture, desktopScreenTexture } from '../lib/textures.js';
 import { makeHuman } from '../lib/humans.js';
+import { createAct3 } from './act3.js';
 import { steel, emissive } from '../lib/materials.js';
 import { lubdub } from '../lib/organs.js';
 import {
@@ -202,6 +203,8 @@ export function createLab(ctx) {
     scene.add(p);
   }
 
+  const act3 = createAct3(scene);
+
   // ---------- Hero organ position (for close-ups) ----------
   scene.updateMatrixWorld(true);
   const heroPos = new THREE.Vector3();
@@ -233,6 +236,7 @@ export function createLab(ctx) {
       a.walk = 0; a.kick = 0; a.wave = 0; a.typing = 0; a.mouth = 0;
     }
     farmer.userData.props.coat.visible = false;
+    act3.reset();
     farmer.userData.anim.chew = 1;
   }
 
@@ -260,6 +264,7 @@ export function createLab(ctx) {
     state.lastPhase = ph;
     ecg.draw(lubdub(ph) * 0.9 - 0.08 * Math.exp(-(((ph - 0.12) / 0.03) ** 2)), 70);
 
+    act3.update(dt, t);
     // cast
     for (const p of cast) if (p.visible) p.userData.update(t, dt);
     door.userData.setOpen(state.doorOpen);
@@ -300,5 +305,14 @@ export function createLab(ctx) {
   function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
 
   reset();
-  return { scene, camera, cam, update, reset, resize, heroPos, state, door, button, siren, desk, farmer, scientist, guardA, guardB };
+  // the monitor screen, for diving into the computer
+  const screenPos = new THREE.Vector3();
+  desk.userData.screen.getWorldPosition(screenPos);
+
+  function show(on) {
+    audio.setHum(on ? 1 : 0);
+    if (!on) { audio.setAlarm(false); audio.setBuzz(0); }
+  }
+
+  return { scene, camera, cam, update, reset, resize, show, heroPos, screenPos, state, door, button, siren, desk, farmer, scientist, guardA, guardB, act3 };
 }

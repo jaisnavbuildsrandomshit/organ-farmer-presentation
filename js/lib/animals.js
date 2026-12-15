@@ -106,3 +106,38 @@ export function makeRat(seed = 1) {
   };
   return g;
 }
+
+// Clean pink farm pig, ~1 m long, facing +z. Origin on the floor.
+export function makePig(seed = 1, { color = 0xf0b2a8 } = {}) {
+  const r = rng(seed * 13 + 1);
+  const g = new THREE.Group();
+  const skin = new THREE.MeshPhysicalMaterial({ color, roughness: 0.55, sheen: 0.6, sheenColor: new THREE.Color(0xffd6d0) });
+  const dark = new THREE.MeshPhysicalMaterial({ color: 0x2a1414, roughness: 0.2, clearcoat: 1 });
+  const body = ell(0.3, 0.26, 0.48, skin); body.position.y = 0.5;
+  const head = new THREE.Group(); head.position.set(0, 0.6, 0.46);
+  const skull = ell(0.2, 0.19, 0.2, skin);
+  const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.1, 24), skin);
+  snout.rotation.x = Math.PI / 2; snout.position.set(0, -0.04, 0.2); snout.castShadow = true;
+  head.add(skull, snout);
+  for (const s of [-1, 1]) {
+    const nostril = ell(0.014, 0.022, 0.01, dark, 12); nostril.position.set(0.03 * s, -0.04, 0.252);
+    const eye = ell(0.022, 0.022, 0.02, dark, 12); eye.position.set(0.09 * s, 0.05, 0.16);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 4), skin);
+    ear.position.set(0.12 * s, 0.17, 0.02); ear.rotation.set(0.6, 0, -0.5 * s); ear.castShadow = true;
+    head.add(nostril, eye, ear);
+  }
+  g.add(body, head);
+  for (const [x, z] of [[-0.16, 0.28], [0.16, 0.28], [-0.16, -0.28], [0.16, -0.28]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.32, 14), skin);
+    leg.position.set(x, 0.16, z); leg.castShadow = true;
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.05, 14), dark);
+    hoof.position.set(x, 0.025, z);
+    g.add(leg, hoof);
+  }
+  const curl = [];
+  for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 3; curl.push(new THREE.Vector3(Math.cos(a) * 0.04, 0.55 + i * 0.004, -0.48 - Math.sin(a) * 0.04 - i * 0.003)); }
+  g.add(taperedTube(new THREE.CatmullRomCurve3(curl), 40, 0.014, 0.006, skin));
+  const off = r() * 10;
+  g.userData = { update(t) { head.rotation.x = 0.08 * Math.sin(t * 1.3 + off); head.rotation.y = 0.15 * Math.sin(t * 0.7 + off); body.scale.y = 1 + 0.015 * Math.sin(t * 2.2 + off); } };
+  return g;
+}

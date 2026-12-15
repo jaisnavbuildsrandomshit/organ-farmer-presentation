@@ -188,5 +188,62 @@ export class AudioEngine {
     this.alarm.on = on;
     this.alarm.g.gain.setTargetAtTime(on ? 0.07 : 0, this.t, on ? 0.02 : 0.08);
   }
+  whoosh(vol = 1) {
+    if (!this.ok) return;
+    const { f } = this.noise(this.t, 0.5, { type: 'bandpass', freq: 400, q: 0.8, gain: 0.12 * vol, attack: 0.15 });
+    f.frequency.exponentialRampToValueAtTime(3000, this.t + 0.45);
+  }
+
+  pop() {
+    if (!this.ok) return;
+    const c = this.ctx, t = this.t;
+    const o = c.createOscillator(); o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.06);
+    const g = c.createGain(); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.15);
+  }
+
+  tick(vol = 1) {
+    if (!this.ok) return;
+    this.noise(this.t, 0.02, { type: 'highpass', freq: 4000, gain: 0.04 * vol, attack: 0.001 });
+  }
+
+  chime(freqs = [880, 1320], vol = 1) {
+    if (!this.ok) return;
+    const c = this.ctx;
+    freqs.forEach((f, i) => {
+      const t = this.t + i * 0.08;
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.65);
+    });
+  }
+
+  coin() { this.chime([1568, 2093], 0.7); }
+  sparkle() { this.chime([1047, 1319, 1568, 2093, 2637], 0.8); }
+  error() { this.chime([311, 233], 1.2); }
+
+  stamp() {
+    if (!this.ok) return;
+    this.thump(this.t, 0.7);
+    this.noise(this.t, 0.2, { type: 'lowpass', freq: 600, gain: 0.3, attack: 0.002 });
+  }
+
+  // Wind for the field. Driven by state.
+  setWind(level) {
+    if (!this.ctx) return;
+    if (!this.wind) {
+      const c = this.ctx;
+      const src = c.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6;
+      const lfo = c.createOscillator(); lfo.frequency.value = 0.15;
+      const lg = c.createGain(); lg.gain.value = 250; lfo.connect(lg).connect(f.frequency);
+      const g = c.createGain(); g.gain.value = 0;
+      src.connect(f).connect(g).connect(this.master); src.start(); lfo.start();
+      this.wind = { g, level: 0 };
+    }
+    if (Math.abs(this.wind.level - level) < 0.01) return;
+    this.wind.level = level;
+    this.wind.g.gain.setTargetAtTime(0.09 * level, this.t, 0.6);
+  }
 }
 

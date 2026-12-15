@@ -1,6 +1,10 @@
 import { SPOTS } from './sets/lab.js';
 import { place, walkTo, turnTo, pose, headingTo } from './lib/acting.js';
 import { tweenPose, POSES } from './lib/humans.js';
+import { openWaitlist } from './windows/waitlist.js';
+import { openTimeline } from './windows/timeline.js';
+import { openAccess, openOwnCells, openCost, openBlackMarket } from './windows/benefits.js';
+import { openPipeline } from './windows/pipeline.js';
 
 // The whole show, one entry per click. Numbers match [CLICK n] in PRESENTER-SCRIPT.md.
 // Every animation goes through ctx.tweens so beats can be finished or replayed instantly.
@@ -30,6 +34,29 @@ function openDoor(c, lab, open, delay = 0) {
 
 const FARMER_YAW = Math.atan2(2.3 - SPOTS.farmer[0], 3.6 - SPOTS.farmer[1]); // faces the beat-3 camera
 const CHAIR = [SPOTS.desk[0], SPOTS.desk[1] + 0.74];
+
+function flashTo(c, to, dur, opts = {}) {
+  const o = { v: opts.from ?? 0 };
+  return c.tweens.add({ ch: 'flash', dur, delay: opts.delay || 0, update(k) { c.overlay.flash(o.v + (to - o.v) * k); }, done: opts.done });
+}
+
+const CREDITS = `
+  <h1>ORGAN FARMER</h1>
+  <p style="letter-spacing:.4em;opacity:.8">JOBS OF THE FUTURE</p>
+  <h2>PRESENTED BY</h2>
+  <p>[ group member names ]</p>
+  <h2>SOURCES</h2>
+  <p>Yamaguchi et al., <i>Nature</i> (2017): mouse pancreas grown in rats</p>
+  <p>Wang et al., <i>Cell Stem Cell</i> (2023): humanized kidneys in pig embryos</p>
+  <p>Mass General Brigham (2025): Tim Andrews pig-kidney transplant</p>
+  <p>UT Southwestern, <i>Cell</i> (2025): Jun Wu, MAVS gene and chimeras</p>
+  <p>Vacanti mouse (1997) · GAO (2026) · organdonor.gov · OPTN/SRTR</p>
+  <p>United Therapeutics / Revivicor, eGenesis trial announcements · NOTA (1984)</p>
+  <p>WHO (2007) organ trafficking estimate · USRDS dialysis costs</p>
+  <h2>PHOTOS</h2>
+  <p>see assets/photos/credits.txt</p>
+  <div class="end">THANK YOU</div>
+  <div style="height:30vh"></div>`;
 
 export const beats = [
   // 0: start screen click → fade into the lab, slow push toward the shelf
@@ -246,5 +273,191 @@ export const beats = [
       c.tweens.wait(3.6, () => c.camTo(lab.cam, { pos: [4.1, 1.85, 4.7], target: [2.3, 1.0, 1.8] }, 5.5, { ease: c.ease.inOut }));
     },
   },
-];
+  // 8: over the shoulder, then dive into the monitor → the desktop
+  {
+    id: 'into-computer', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab, S = lab.screenPos;
+      c.camTo(lab.cam, { pos: [S.x + 0.42, S.y + 0.4, S.z + 1.55], target: [S.x, S.y, S.z] }, 1.6, {
+        done: () => c.camTo(lab.cam, { pos: [S.x, S.y, S.z + 0.44], target: [S.x, S.y, S.z] }, 1.4, {
+          ease: c.ease.in,
+          done: () => {
+            glitchHit(c, 0.9, 0.35);
+            c.audio.whoosh();
+            const D = c.sets.desktop;
+            D.apps = {};
+            c.useSet('desktop');
+          },
+        }),
+      });
+    },
+  },
 
+  // 9: the waiting list: 100,000 people
+  { id: 'waitlist', set: 'desktop', enter(c) { const D = c.sets.desktop; D.apps = D.apps || {}; D.apps.wait = openWaitlist(c); D.apps.wait.pourIn(); } },
+  // 10: new names keep arriving, some go dark
+  { id: 'waitlist-live', set: 'desktop', enter(c) { c.sets.desktop.apps.wait.goLive(); } },
+
+  // 11–15: the timeline + real photos
+  { id: 'tl-1997', set: 'desktop', enter(c) { const D = c.sets.desktop; D.close('waitlist'); D.apps.tl = openTimeline(c); D.apps.tl.go(0); } },
+  { id: 'tl-2017', set: 'desktop', enter(c) { c.sets.desktop.apps.tl.go(1); } },
+  { id: 'tl-2023', set: 'desktop', enter(c) { c.sets.desktop.apps.tl.go(2); } },
+  { id: 'tl-2025', set: 'desktop', enter(c) { c.sets.desktop.apps.tl.go(3); } },
+  { id: 'tl-today', set: 'desktop', enter(c) { c.sets.desktop.apps.tl.go(4); } },
+
+  // 16–19: benefits, one window per click
+  { id: 'access', set: 'desktop', enter(c) { const D = c.sets.desktop; D.close('timeline'); openAccess(c); } },
+  { id: 'own-cells', set: 'desktop', enter(c) { c.sets.desktop.dim(['access'], true); openOwnCells(c); } },
+  { id: 'cost', set: 'desktop', enter(c) { c.sets.desktop.dim(['cells'], true); openCost(c); } },
+  { id: 'black-market', set: 'desktop', enter(c) { c.sets.desktop.dim(['cost'], true); openBlackMarket(c); } },
+
+  // 20–21: how the business works
+  {
+    id: 'pipeline', set: 'desktop',
+    enter(c) {
+      const D = c.sets.desktop;
+      for (const id of ['access', 'cells', 'cost', 'black']) D.close(id);
+      c.tweens.wait(0.35, () => { D.apps.pipe = openPipeline(c); D.apps.pipe.run(); });
+    },
+  },
+  { id: 'delivery', set: 'desktop', enter(c) { c.sets.desktop.apps.pipe.deliver(); } },
+
+  // 22: back out of the computer. The lab is empty. A hologram badge rises.
+  {
+    id: 'job-badge', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab, S = lab.screenPos, A = lab.act3.st;
+      c.sets.desktop.closeAll();
+      lab.scientist.visible = false;
+      lab.scientist.userData.anim.typing = 0;
+      glitchHit(c, 0.9, 0.35);
+      c.audio.whoosh();
+      cut(c, lab, [S.x, S.y, S.z + 0.44], [S.x, S.y, S.z]);
+      c.camTo(lab.cam, { pos: [0, 1.65, 4.3], target: [0, 1.5, 0.2] }, 3.2, { delay: 0.05, ease: c.ease.inOut });
+      c.tweenValue(A, 'badge', 1, 1.3, { delay: 2.6, ease: c.ease.out });
+      c.tweens.wait(2.7, () => c.audio.sparkle());
+    },
+  },
+  // 23: daily tasks
+  {
+    id: 'tasks', set: 'lab',
+    enter(c) {
+      const A = c.sets.lab.act3;
+      A.back.material.map = A.backTex.tasks;
+      c.tweenValue(A.st, 'flip', 1, 0.8);
+      c.audio.whoosh(0.5);
+      c.tweenValue(A.st, 'tasks', 1, 1.4, { delay: 0.5 });
+    },
+  },
+  // 24: skills
+  {
+    id: 'skills', set: 'lab',
+    enter(c) {
+      const A = c.sets.lab.act3;
+      c.tweenValue(A.st, 'tasks', 0, 0.4);
+      c.tweens.wait(0.2, () => { A.back.material.map = A.backTex.skills; c.audio.tick(); });
+      c.tweenValue(A.st, 'skills', 1, 1.0, { delay: 0.4 });
+    },
+  },
+  // 25: education + closest jobs today
+  {
+    id: 'education', set: 'lab',
+    enter(c) {
+      const A = c.sets.lab.act3;
+      c.tweenValue(A.st, 'skills', 0, 0.4);
+      c.tweens.wait(0.2, () => { A.back.material.map = A.backTex.edu; c.audio.tick(); });
+      c.tweenValue(A.st, 'jobs', 1, 1.4, { delay: 0.4 });
+    },
+  },
+  // 26: the big question: DRUG or HUMAN ORGAN? → UNDECIDED
+  {
+    id: 'big-question', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab, A = lab.act3.st;
+      c.tweenValue(A, 'jobs', 0, 0.4);
+      c.tweenValue(A, 'badge', 0, 0.6, { delay: 0.2 });
+      c.camTo(lab.cam, { pos: [0, 1.85, 4.9], target: [0, 1.35, 0.2] }, 1.6);
+      c.tweenValue(A, 'ped', 1, 1.3, { delay: 0.5, ease: c.ease.out });
+      c.tweenValue(A, 'heart', 1, 0.8, { delay: 1.4, ease: c.ease.out });
+      c.tweenValue(A, 'wobble', 1, 1.0, { delay: 1.6 });
+      c.tweens.wait(4.2, () => {
+        c.tweenValue(A, 'wobble', 0, 0.4);
+        c.overlay.stamp(true);
+        c.audio.stamp();
+        lab.state.shake = 0.8;
+        c.tweenValue(lab.state, 'shake', 0, 0.4);
+        c.tweenValue(c.post.u.uDesat, 'value', 1, 0.7, { ch: 'desat' });
+      });
+    },
+  },
+  // 27: the farmer is back, certified
+  {
+    id: 'callback', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab, A = lab.act3.st, f = lab.farmer, s = lab.scientist;
+      c.overlay.stamp(false);
+      c.tweenValue(c.post.u.uDesat, 'value', 0, 0.5, { ch: 'desat' });
+      c.tweenValue(A, 'ped', 0, 0.8);
+      c.tweenValue(A, 'heart', 0, 0.4);
+      cut(c, lab, [0.6, 1.6, 4.6], [-0.6, 1.15, 0.6], { pos: [0.4, 1.58, 4.2], target: [-0.6, 1.15, 0.6], dur: 10 });
+      // scientist standing by his desk
+      place(s, [1.5, 1.3], 0);
+      tweenPose(c.tweens, s, POSES.idle, 0.01);
+      Object.assign(s.userData.anim, { typing: 0, walk: 0 });
+      // the farmer walks in wearing a lab coat
+      f.userData.props.coat.visible = true;
+      Object.assign(f.userData.anim, { kick: 0, mouth: 0, chew: 1, wave: 0 });
+      f.position.y = 0;
+      place(f, [SPOTS.corridor[0], SPOTS.door[1]], Math.PI / 2);
+      tweenPose(c.tweens, f, POSES.farmerIdle, 0.01);
+      openDoor(c, lab, true);
+      const toCam = Math.atan2(0.6 - (-0.7), 4.6 - 0.7);
+      turnTo(c, s, Math.atan2(-0.7 - 1.5, 0.7 - 1.3), 0.6, { delay: 0.8 });
+      walkTo(c, f, [-0.7, 0.7], {
+        speed: 1.3, delay: 0.4, face: toCam,
+        done: () => {
+          pose(c, f, 'thumbsUp', 0.35, { delay: 0.35, done: () => c.audio.sparkle() });
+          openDoor(c, lab, false, 0.4);
+        },
+      });
+    },
+  },
+  // 28: facepalm
+  {
+    id: 'facepalm', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab;
+      c.camTo(lab.cam, { pos: [0.9, 1.6, 3.6], target: [0.4, 1.3, 0.9] }, 2.2, { ease: c.ease.inOut });
+      pose(c, lab.scientist, 'facepalm', 1.5, { delay: 0.3 });
+    },
+  },
+  // 29: crane up through the ceiling → the organ field at sunset
+  {
+    id: 'field', set: 'lab',
+    enter(c) {
+      const lab = c.sets.lab;
+      c.camTo(lab.cam, { pos: [0, 3.0, 2.2], target: [0, 9, 1.0] }, 1.8, { ease: c.ease.in });
+      c.audio.whoosh(0.8);
+      flashTo(c, 1, 0.6, {
+        delay: 1.3,
+        done: () => {
+          const F = c.sets.field;
+          c.useSet('field');
+          F.cam.pos.set(0, 4.6, 7.5); F.cam.target.set(0, 4.0, -20);
+          c.tweenValue(F.state, 'wind', 1, 2);
+          flashTo(c, 0, 1.4, { from: 1 });
+          c.camTo(F.cam, { pos: [0, 21, 34], target: [0, 1, -30] }, 10, { ease: c.ease.inOut });
+        },
+      });
+    },
+  },
+  // 30: credits roll over the field
+  {
+    id: 'credits', set: 'field',
+    enter(c) {
+      const F = c.sets.field;
+      c.overlay.credits(true, CREDITS, 42);
+      c.camTo(F.cam, { pos: [6, 34, 60], target: [0, 0, -40] }, 45, { ambient: true, ease: c.ease.sine });
+    },
+  },
+];

@@ -60,9 +60,9 @@ function tissueBase(radius, seed) {
   return g;
 }
 
-export function makeHeart({ seed = 1, bpm = 70, phase = 0 } = {}) {
+export function makeHeart({ seed = 1, bpm = 70, phase = 0, seg = 96 } = {}) {
   const g = new THREE.Group();
-  const geo = shape(new THREE.SphereGeometry(1, 96, 72), (v) => {
+  const geo = shape(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)), (v) => {
     const { x, y, z } = v;
     let r = 1 + 0.05 * fbm(x * 2.5 + seed, y * 2.5, z * 2.5);
     r += 0.16 * Math.exp(-((x - 0.42) ** 2 + (y - 0.72) ** 2 + z * z) * 5); // right atrium
@@ -113,9 +113,9 @@ export function makeHeart({ seed = 1, bpm = 70, phase = 0 } = {}) {
   return g;
 }
 
-export function makeKidney({ seed = 2 } = {}) {
+export function makeKidney({ seed = 2, seg = 72 } = {}) {
   const g = new THREE.Group();
-  const geo = shape(new THREE.SphereGeometry(1, 72, 54), (v) => {
+  const geo = shape(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)), (v) => {
     v.multiplyScalar(1 + 0.03 * fbm(v.x * 3 + seed, v.y * 3, v.z * 3));
     v.x *= 0.62; v.z *= 0.4;
     if (v.x > 0) v.x *= 1 - 0.6 * Math.exp(-v.y * v.y * 5); // the bean dent (hilum)
@@ -140,9 +140,9 @@ export function makeKidney({ seed = 2 } = {}) {
   return g;
 }
 
-export function makeLung({ seed = 3 } = {}) {
+export function makeLung({ seed = 3, seg = 72 } = {}) {
   const g = new THREE.Group();
-  const geo = shape(new THREE.SphereGeometry(1, 72, 54), (v) => {
+  const geo = shape(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)), (v) => {
     let r = 1 + 0.035 * fbm(v.x * 9 + seed, v.y * 9, v.z * 9) + 0.05 * fbm(v.x * 2, v.y * 2 + seed, v.z * 2);
     r -= 0.12 * Math.exp(-((v.y - 0.05 + 0.5 * v.x) ** 2) * 45); // fissure between lobes
     v.multiplyScalar(r);

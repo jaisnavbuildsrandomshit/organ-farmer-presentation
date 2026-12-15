@@ -6,11 +6,14 @@ import { Director } from './director.js';
 import { Tweens, ease } from './lib/tween.js';
 import { createOverlay } from './overlay.js';
 import { createLab } from './sets/lab.js';
+import { createDesktop } from './sets/desktop.js';
+import { createField } from './sets/field.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { beats } from './beats.js';
 
 RectAreaLightUniformsLib.init();
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -26,12 +29,15 @@ const overlay = createOverlay();
 const post = createPost(renderer);
 
 const ctx = { renderer, audio, tweens, overlay, post, ease, sets: {}, set: null };
+ctx.env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 
 ctx.useSet = (name) => {
   const s = ctx.sets[name];
   if (ctx.set === s) return;
+  ctx.set?.show?.(false);
   ctx.set = s;
-  post.setScene(s.scene, s.camera);
+  s.show?.(true);
+  if (s.scene) post.setScene(s.scene, s.camera);
 };
 
 ctx.resetAll = () => {
@@ -67,6 +73,8 @@ ctx.tweenValue = (obj, key, to, dur, opts = {}) => {
 };
 
 ctx.sets.lab = createLab(ctx);
+ctx.sets.desktop = createDesktop(ctx);
+ctx.sets.field = createField(ctx);
 ctx.useSet('lab');
 ctx.resetAll();
 
@@ -74,7 +82,8 @@ const director = new Director(ctx, beats);
 director.onChange = (i) => overlay.setCounter(`${i} / ${beats.length - 1}`);
 
 // Compile shaders up front so the first beats don't stutter.
-renderer.compile(ctx.set.scene, ctx.set.camera);
+renderer.compile(ctx.sets.lab.scene, ctx.sets.lab.camera);
+renderer.compile(ctx.sets.field.scene, ctx.sets.field.camera);
 overlay.ready();
 
 // ---------- Input ----------
@@ -122,7 +131,8 @@ renderer.setAnimationLoop(() => {
   t += dt;
   tweens.tick(dt);
   ctx.set.update(dt, t);
-  post.render(dt, t);
+  if (ctx.set.render) ctx.set.render(renderer, t);
+  else post.render(dt, t);
 });
 
 // For rehearsal/debugging from the console and automated checks.
