@@ -206,7 +206,8 @@ export function createOutdoors(ctx, scene) {
   // ---------- the crops: beating organs on stalks ----------
   const r = rng(42);
   const organs = [makeHeart({ seed: 7, seg: 14 }), makeKidney({ seed: 8, seg: 12 }), makeLung({ seed: 9, seg: 12 })];
-  const organMeshes = organs.map((o) => { let m; o.traverse((x) => { if (!m && x.isMesh && x.geometry.attributes.position.count > 200) m = x; }); return m; });
+  // use each organ's main body (its sphere-based mesh), not the decorative tubes/rings around it
+  const organMeshes = organs.map((o) => { let m; o.traverse((x) => { if (x.isMesh && x.geometry.type === 'SphereGeometry' && (!m || x.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = x; }); return m; });
   const plants = [];
   const clear = (x, z) => (x > SHELL.x0 - 7.5 && x < SHELL.x1 + 4 && z > SHELL.z0 - 4 && z < SHELL.z1 + 5) || (Math.abs(x + 1) < 3.2 && z > SHELL.z1);
   for (let x = -46; x <= 46; x += 1.5) {

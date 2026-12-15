@@ -3368,7 +3368,7 @@ function createOutdoors(ctx2, scene) {
   const organMeshes = organs.map((o) => {
     let m;
     o.traverse((x) => {
-      if (!m && x.isMesh && x.geometry.attributes.position.count > 200) m = x;
+      if (x.isMesh && x.geometry.type === "SphereGeometry" && (!m || x.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = x;
     });
     return m;
   });
@@ -5664,6 +5664,9 @@ var lab = ctx.sets.lab = createLab(ctx);
 lab.camera.near = 0.02;
 lab.camera.far = 900;
 lab.camera.updateProjectionMatrix();
+var interior = new THREE19.Group();
+for (const o of [...lab.scene.children]) if (!o.isLight) interior.add(o);
+lab.scene.add(interior);
 var outdoors = createOutdoors(ctx, lab.scene);
 var data = ctx.sets.desktop = createDataWorld(ctx);
 ctx.sets.data = data;
@@ -5805,6 +5808,7 @@ function step(dt) {
   if (ctx.set === lab) {
     if (portalIn.active) data.update(dt, t);
     setOutside(lab.camera.position.y > 3.3);
+    interior.visible = lab.camera.position.y < 4.2;
     outdoors.update(dt, t, lab.camera);
     const ex = outside ? 0.5 : 0.85;
     renderer.toneMappingExposure += (ex - renderer.toneMappingExposure) * Math.min(1, dt * 3);

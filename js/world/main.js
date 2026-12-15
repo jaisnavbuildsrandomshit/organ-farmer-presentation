@@ -105,6 +105,11 @@ ctx.tweenValue = (obj, key, to, dur, opts = {}) => {
 // ---------- the sets ----------
 const lab = ctx.sets.lab = createLab(ctx);
 lab.camera.near = 0.02; lab.camera.far = 900; lab.camera.updateProjectionMatrix();
+// everything inside the building goes in one group, hidden once the camera is above the roof
+// (lights stay where they are, so hiding it never forces a shader recompile)
+const interior = new THREE.Group();
+for (const o of [...lab.scene.children]) if (!o.isLight) interior.add(o);
+lab.scene.add(interior);
 const outdoors = createOutdoors(ctx, lab.scene);
 const data = ctx.sets.desktop = createDataWorld(ctx);
 ctx.sets.data = data;
@@ -215,6 +220,7 @@ function step(dt) {
   if (ctx.set === lab) {
     if (portalIn.active) data.update(dt, t);
     setOutside(lab.camera.position.y > 3.3);
+    interior.visible = lab.camera.position.y < 4.2;
     outdoors.update(dt, t, lab.camera);
     const ex = outside ? 0.5 : 0.85;
     renderer.toneMappingExposure += (ex - renderer.toneMappingExposure) * Math.min(1, dt * 3);
