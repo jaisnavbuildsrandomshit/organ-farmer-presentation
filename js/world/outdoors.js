@@ -288,7 +288,7 @@ export function createOutdoors(ctx, scene) {
 
   function update(dt, t, camera) {
     if (!state.outside) return;
-    if ((state.frame = (state.frame || 0) + 1) % 2 === 0) updateCrops(t, state.wind);
+    if ((state.frame = (state.frame || 0) + 1) % 3 === 0) updateCrops(t, state.wind);
     birdList.forEach((b, i) => {
       const a = t * 0.18 + b.userData.ph;
       b.position.set(Math.cos(a) * (14 + i), 28 + Math.sin(a * 2 + i) * 2, Math.sin(a) * (10 + i));

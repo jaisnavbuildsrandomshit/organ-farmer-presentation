@@ -21,8 +21,8 @@ const captions = createCaptions();
 RectAreaLightUniformsLib.init();
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-const MAX_PR = Math.min(window.devicePixelRatio, 1.5);
-renderer.setPixelRatio(MAX_PR);
+const MAX_PR = Math.min(window.devicePixelRatio, 1.25);
+renderer.setPixelRatio(Math.min(1, MAX_PR));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
@@ -35,7 +35,7 @@ document.body.classList.add('world-mode');
 const audio = new AudioEngine();
 const tweens = new Tweens();
 const overlay = createOverlay();
-const post = createPost(renderer, { samples: 2 });
+const post = createPost(renderer, { samples: 0 });
 
 const ctx = { renderer, audio, tweens, overlay, post, ease, sets: {}, set: null, lite: true };
 audio.muted = true; // no sound in this version (M turns it on)
@@ -224,13 +224,16 @@ function step(dt) {
 }
 function advance(sec, s = 1 / 30) { for (let k = 0; k < sec; k += s) step(s); }
 // adaptive resolution: drop the pixel ratio when frames get slow, raise it when there is headroom
-let pr = MAX_PR, acc = 0, frames = 0;
+let pr = Math.min(1, MAX_PR), acc = 0, frames = 0, nframe = 0;
+renderer.shadowMap.autoUpdate = false; // shadows refresh every other frame (see the loop)
 function adapt(dt) {
   acc += dt; frames++;
   if (acc < 1) return;
   const fps = frames / acc; acc = 0; frames = 0;
   let np = pr;
-  if (fps < 45) np = Math.max(0.6, pr - (fps < 30 ? 0.25 : 0.12));
+  if (fps < 45) np = Math.max(0.55, pr - (fps < 30 ? 0.25 : 0.12));
+  // last resort on a weak GPU: drop the bloom glow
+  if (fps < 32 && pr <= 0.56 && post.bloom.enabled) post.bloom.enabled = false;
   else if (fps > 58) np = Math.min(MAX_PR, pr + 0.08);
   if (Math.abs(np - pr) > 0.01) {
     pr = np;
@@ -242,6 +245,7 @@ function adapt(dt) {
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   adapt(dt);
+  if (nframe++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
   step(Math.min(dt, 0.05));
   if (ctx.set === lab && portalIn.active) portalIn.render(data.scene, lab.camera, Tin, D, t);
   if (ctx.set === data && portalOut.active) portalOut.render(lab.scene, data.camera, Tout, Sflip, t);
